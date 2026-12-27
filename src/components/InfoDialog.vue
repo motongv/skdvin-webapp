@@ -1,37 +1,74 @@
 <template>
   <v-dialog
     v-model="dialog"
-    width="300"
+    max-width="480"
+    scrollable
   >
     <template #activator="{ props: activatorProps }">
       <v-btn
         v-bind="activatorProps"
-        icon="mdi-information"
+        icon="mdi-information-outline"
         variant="text"
         density="comfortable"
+        class="text-medium-emphasis"
         :aria-label="$t('a11y.moreInfo', { topic: heading })"
       />
-    </template><v-card>
-      <v-card-title>{{ heading }}</v-card-title>
-      <v-card-text>
+    </template>
+    <!-- same look as the other cards: flat, bordered, rounded -->
+    <v-card
+      class="info-dialog"
+      rounded="lg"
+    >
+      <v-card-item>
+        <template #prepend>
+          <v-icon
+            icon="mdi-information-outline"
+            color="primary"
+          />
+        </template>
+        <v-card-title
+          tag="h2"
+          class="text-h6 text-wrap"
+        >
+          {{ heading }}
+        </v-card-title>
+        <template #append>
+          <v-btn
+            icon="mdi-close"
+            variant="text"
+            density="comfortable"
+            :aria-label="$t('a11y.close')"
+            @click="dialog = false"
+          />
+        </template>
+      </v-card-item>
+      <v-card-text class="text-body-1 pt-2">
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div v-html="sanitizedText" />
-        <p class="pt-5">
-          {{ $t("pricelist.infos") }}
-          <a
-            :href="pricelist"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{
-            $t("pricelist.pricelist")
-          }}</a>
+        <p
+          v-if="pricelist"
+          class="text-medium-emphasis mt-4"
+        >
+          {{ $t("pricelist.hint") }}
         </p>
       </v-card-text>
-      <v-card-actions>
+      <v-card-actions class="px-4 pb-4">
+        <v-btn
+          v-if="pricelist"
+          :href="pricelist"
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="text"
+          color="primary"
+          append-icon="mdi-open-in-new"
+          class="pricelist-link"
+        >
+          {{ $t("pricelist.open") }}
+        </v-btn>
         <v-spacer />
         <v-btn
           color="primary"
-          variant="text"
+          variant="flat"
           @click="dialog = false"
         >
           {{ $t("ok") }}

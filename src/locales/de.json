@@ -10,7 +10,8 @@
     "moreInfo": "Mehr Informationen: {topic}",
     "openMenu": "Menü öffnen",
     "removeJumper": "Springer*in {num} entfernen",
-    "darkMode": "Dunkles Design"
+    "darkMode": "Dunkles Design",
+    "close": "Schließen"
   },
   "aboutUs": "Über uns",
   "accessdenied": "Ups! Zugriff verweigert :-(",
@@ -203,7 +204,9 @@
   "pricelist": {
     "infos": "Für Informationen zu unseren Preisen schaue bitte in die",
     "pricelist": "Preisliste",
-    "url": "URL zur Preisliste"
+    "url": "URL zur Preisliste",
+    "open": "Preisliste ansehen",
+    "hint": "Die Preise findest du in unserer Preisliste."
   },
   "privacyPolicy": {
     "accept": "Ich habe die {0} zur Kenntnis genommen. Ich stimme zu, dass meine Angaben und Daten für die Buchung elektronisch erhoben und gespeichert werden.",
