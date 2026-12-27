@@ -1,10 +1,9 @@
 <template>
   <v-container fluid>
-    <v-row>
-      <v-col>
-        <h2>{{ auth.user.value?.email }}</h2>
-      </v-col>
-    </v-row>
+    <PageHeader
+      :title="$t('profile')"
+      :subtitle="auth.user.value?.email"
+    />
     <v-row v-if="!loading && tmError">
       <v-col>
         <v-alert type="warning">
@@ -41,7 +40,12 @@
     <v-row>
       <v-col>
         <v-card>
-          <v-card-title>{{ $t("roles") }}</v-card-title><v-card-text>
+          <v-card-title
+            tag="h2"
+            class="text-h6"
+          >
+            {{ $t("roles") }}
+          </v-card-title><v-card-text>
             <ul>
               <li
                 v-for="role in auth.user.value?.['https://skdv.in/roles']"
@@ -58,6 +62,7 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
 import { ref, computed, onMounted } from 'vue';
 import { useAuth0 } from '@auth0/auth0-vue';
 import { roleUtil } from "../shared/roles";

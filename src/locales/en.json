@@ -412,5 +412,23 @@
     "message": "Please enter in the search mask how many tandem jumps and (if desired) additional videos you want to book. {br}For group bookings of 5 or more people please contact us by mail ({mail}). {br}If you have any further questions, please check our {faq} or contact us by mail or mobile on {tel}.",
     "title": "Welcome to {name}"
   },
-  "zip": "Zip"
+  "zip": "Zip",
+  "appointmentState": {
+    "UNCONFIRMED": "Unconfirmed",
+    "CONFIRMED": "Confirmed",
+    "ACTIVE": "Active",
+    "DONE": "Done",
+    "label": "Status of {name}",
+    "changeError": "Could not change the status. Please try again.",
+    "changed": "{name}: {state}"
+  },
+  "nav": {
+    "operations": "Operations",
+    "team": "Team",
+    "account": "Account"
+  },
+  "undo": "Undo",
+  "slotRemoved": "Slot {time} removed. Save with “Update”.",
+  "appointmentsEmpty": "There are no appointments on this day.",
+  "noJumpday": "There is no jumping on this day."
 }

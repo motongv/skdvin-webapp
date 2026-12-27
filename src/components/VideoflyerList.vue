@@ -1,19 +1,7 @@
 <template>
   <v-card>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar>
     <v-data-table
+      mobile-breakpoint="sm"
       :headers="headers"
       :items="videoflyer"
       :search="search"
@@ -137,12 +125,14 @@
 </template>
 
 <script setup>
+import { useNotify } from "@/composables/useNotify";
 import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { useVideoflyerStore } from "@/stores/videoflyer";
 import EditVideoflyer from "./EditVideoflyer.vue";
 
+const notify = useNotify();
 const props = defineProps({
   videoflyer: {
     type: Array,
@@ -161,9 +151,6 @@ const videoflyerStore = useVideoflyerStore();
 
 const valid = ref(false);
 const dialog = ref(false);
-const hintText = ref("");
-const hintColor = ref("");
-const showHint = ref(false);
 const editedIndex = ref(-1);
 const search = ref("");
 const updating = ref(false);
@@ -250,14 +237,11 @@ async function saveVideoflyer() {
     );
     updating.value = false;
     if (result.success) {
-      hintText.value = t("videoflyer.save.successful");
-      hintColor.value = "success";
+      notify.success(t("videoflyer.save.successful"));
       close();
     } else {
-      hintText.value = t("videoflyer.save.error");
-      hintColor.value = "error";
+      notify.error(t("videoflyer.save.error"));
     }
-    showHint.value = true;
   }
 }
 
@@ -271,14 +255,11 @@ async function updateVideoflyer() {
     );
     updating.value = false;
     if (result.success) {
-      hintText.value = t("videoflyer.update.successful");
-      hintColor.value = "success";
+      notify.success(t("videoflyer.update.successful"));
       close();
     } else {
-      hintText.value = t("videoflyer.update.error");
-      hintColor.value = "error";
+      notify.error(t("videoflyer.update.error"));
     }
-    showHint.value = true;
   }
 }
 
@@ -290,13 +271,10 @@ async function deleteVideoflyer(item) {
   );
   updating.value = false;
   if (result.success) {
-    hintText.value = t("videoflyer.delete.successful");
-    hintColor.value = "success";
+    notify.success(t("videoflyer.delete.successful"));
   } else {
-    hintText.value = t("videoflyer.delete.error");
-    hintColor.value = "error";
+    notify.error(t("videoflyer.delete.error"));
   }
-  showHint.value = true;
 }
 
 function assignVideoflyer(item) {

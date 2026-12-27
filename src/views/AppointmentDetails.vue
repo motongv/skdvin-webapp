@@ -1,14 +1,19 @@
 <template>
   <v-container fluid>
-    <div v-if="loading">
-      <v-row>
-        <v-progress-circular indeterminate />
-      </v-row>
-    </div>
+    <LoadingState
+      v-if="loading"
+      skeleton="heading, card"
+    />
     <div v-if="!loading">
-      <v-row>
-        <h1>{{ $t("appointment.details") }}</h1>
-      </v-row>
+      <v-btn
+        variant="text"
+        prepend-icon="mdi-chevron-left"
+        class="mb-2 px-1"
+        @click="backToOverview"
+      >
+        {{ $t("appointment.overview.back") }}
+      </v-btn>
+      <PageHeader :title="$t('appointment.details')" />
       <v-row>
         <v-col
           cols="12"
@@ -69,68 +74,52 @@
                 </li>
               </ul>
             </div>
-            <v-btn
-              v-if="availableSlots.length === 0"
-              class="ml-4 mb-4"
-              :loading="updating"
-              :disabled="updating"
-              color="primary"
-              @click="updateAppointment"
-            >
-              {{ $t("update") }}
-            </v-btn>
-            <v-btn
-              v-if="availableSlots.length === 0 && !slotSelected"
-              class="ml-4 mb-4"
-              :loading="updating"
-              :disabled="updating"
-              @click="searchForSlots"
-            >
-              {{ $t("slot.searchnew") }}
-            </v-btn><v-btn
-              v-if="availableSlots.length === 0 && !slotSelected"
-              class="ml-4 mb-4"
-              :loading="updating"
-              :disabled="updating"
-              @click.stop="showDeletionDialog = true"
-            >
-              {{ $t("appointment.delete.message") }}
-            </v-btn><v-btn
-              v-if="availableSlots.length > 0 && !slotSelected"
-              class="ma-4"
-              :loading="updating"
-              :disabled="updating"
-              @click="reset"
-            >
-              {{ $t("reset") }}
-            </v-btn>
+            <v-card-actions class="flex-wrap ga-2 px-4 pb-4">
+              <!-- destructive action apart from the others, on the left -->
+              <v-btn
+                v-if="availableSlots.length === 0 && !slotSelected"
+                color="error"
+                variant="text"
+                prepend-icon="mdi-delete-outline"
+                :disabled="updating"
+                @click.stop="showDeletionDialog = true"
+              >
+                {{ $t("appointment.delete.message") }}
+              </v-btn>
+              <v-btn
+                v-if="availableSlots.length > 0 && !slotSelected"
+                variant="text"
+                :disabled="updating"
+                @click="reset"
+              >
+                {{ $t("reset") }}
+              </v-btn>
+              <v-spacer />
+              <v-btn
+                v-if="availableSlots.length === 0 && !slotSelected"
+                variant="tonal"
+                prepend-icon="mdi-calendar-search"
+                :loading="updating"
+                :disabled="updating"
+                @click="searchForSlots"
+              >
+                {{ $t("slot.searchnew") }}
+              </v-btn>
+              <v-btn
+                v-if="availableSlots.length === 0"
+                color="primary"
+                variant="flat"
+                :loading="updating"
+                :disabled="updating"
+                @click="updateAppointment"
+              >
+                {{ $t("update") }}
+              </v-btn>
+            </v-card-actions>
           </v-card>
         </v-col>
       </v-row>
-      <v-row>
-        <v-btn
-          class="ma-3"
-          @click="backToOverview"
-        >
-          {{
-            $t("appointment.overview.back")
-          }}
-        </v-btn>
-      </v-row>
     </div>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar>
     <div class="text-center">
       <v-dialog
         v-model="showDeletionDialog"
@@ -146,18 +135,17 @@
           <v-card-actions>
             <v-spacer />
             <v-btn
-              color="primary"
-              variant="text"
-              @click="deleteAppointment"
-            >
-              {{ $t("delete") }}
-            </v-btn>
-            <v-btn
-              color="primary"
               variant="text"
               @click="showDeletionDialog = false"
             >
               {{ $t("cancel") }}
+            </v-btn>
+            <v-btn
+              color="error"
+              variant="flat"
+              @click="deleteAppointment"
+            >
+              {{ $t("delete") }}
             </v-btn>
           </v-card-actions>
         </v-card>
@@ -167,6 +155,9 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
+import LoadingState from "@/components/LoadingState.vue";
+import { useNotify } from "@/composables/useNotify";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -178,6 +169,7 @@ import { useAppointmentsStore } from "@/stores/appointments";
 import { useJumpdayStore } from "@/stores/jumpday";
 import { DateTime } from "luxon";
 
+const notify = useNotify();
 const props = defineProps({
   id: {
     type: Number,
@@ -195,9 +187,6 @@ const jumpdayStore = useJumpdayStore();
 const loading = ref(true);
 const slots = ref(null);
 const localAppointment = ref({});
-const showHint = ref(false);
-const hintColor = ref("");
-const hintText = ref("");
 const updating = ref(false);
 const availableSlots = ref([]);
 const slotSelected = ref(false);
@@ -270,13 +259,10 @@ async function updateAppointment() {
     }
     updating.value = false;
     if (result.success) {
-      hintText.value = t("appointment.update.successful");
-      hintColor.value = "success";
+      notify.success(t("appointment.update.successful"));
     } else {
-      hintText.value = t("appointment.update.error");
-      hintColor.value = "error";
+      notify.error(t("appointment.update.error"));
     }
-    showHint.value = true;
     await reset();
   }
 }
@@ -292,9 +278,7 @@ async function deleteAppointment() {
     backToOverview();
   } else {
     updating.value = false;
-    hintText.value = t("appointment.delete.error");
-    hintColor.value = "error";
-    showHint.value = true;
+    notify.error(t("appointment.delete.error"));
   }
 }
 

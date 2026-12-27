@@ -1,78 +1,73 @@
 <template>
-  <v-container>
+  <div class="assignment-day py-2">
     <v-form ref="form">
-      <v-row>
+      <v-checkbox
+        :model-value="assignment.assigned"
+        :readonly="!isEditable"
+        :disabled="!isEditable"
+        :label="$d(getDate(day), 'dateYearMonthDayWeekdayLong')"
+        density="compact"
+        hide-details
+        @update:model-value="updateAssignment('assigned', $event)"
+      />
+      <div
+        v-if="assignment.assigned"
+        class="assignment-details"
+      >
         <v-checkbox
-          :model-value="assignment.assigned"
-          :readonly="!isEditable"
-          :disabled="!isEditable"
-          :label="$d(getDate(day), 'dateYearMonthDayWeekdayLong')"
-          @update:model-value="updateAssignment('assigned', $event)"
-        />
-      </v-row>
-      <v-row>
-        <v-checkbox
-          v-if="assignment.assigned"
           :model-value="assignment.allday"
           :readonly="!isEditable"
           :disabled="!isEditable"
-          class="pl-5 mt-n4"
           :label="$t('allDay')"
+          density="compact"
+          hide-details
           @update:model-value="updateAssignment('allday', $event)"
         />
-      </v-row>
-      <v-row v-if="assignment.assigned && !assignment.allday">
-        <v-col
-          :lg="6"
-          :sm="12"
+        <div
+          v-if="!assignment.allday"
+          class="d-flex ga-2 mt-2"
         >
           <v-text-field
             :model-value="assignment.from"
-            class="pl-2 mt-n7"
             :label="$t('from')"
             placeholder="HH:MM"
-            prepend-icon="mdi-clock-outline"
+            prepend-inner-icon="mdi-clock-outline"
+            density="compact"
+            hide-details="auto"
             :readonly="!isEditable"
             :disabled="!isEditable"
             :rules="rules"
             @update:model-value="updateAssignment('from', $event)"
           />
-        </v-col>
-        <v-col
-          :lg="6"
-          :sm="12"
-        >
           <v-text-field
             :model-value="assignment.to"
-            class="pl-2 mt-n7"
             :label="$t('to')"
             placeholder="HH:MM"
-            prepend-icon="mdi-clock-outline"
+            prepend-inner-icon="mdi-clock-outline"
+            density="compact"
+            hide-details="auto"
             :readonly="!isEditable"
             :disabled="!isEditable"
             :rules="rules"
             @update:model-value="updateAssignment('to', $event)"
           />
-        </v-col>
-      </v-row>
-      <v-row>
-        <v-col>
-          <v-textarea
-            v-if="assignment.assigned"
-            :model-value="assignment.note"
-            class="pl-2 mt-n5"
-            :label="$t('notes')"
-            :readonly="!isEditable"
-            :disabled="!isEditable"
-            rows="1"
-            variant="outlined"
-            auto-grow
-            @update:model-value="updateAssignment('note', $event)"
-          />
-        </v-col>
-      </v-row>
+        </div>
+        <v-textarea
+          :model-value="assignment.note"
+          :label="$t('notes')"
+          :readonly="!isEditable"
+          :disabled="!isEditable"
+          class="mt-2"
+          density="compact"
+          hide-details
+          rows="1"
+          variant="outlined"
+          auto-grow
+          @update:model-value="updateAssignment('note', $event)"
+        />
+      </div>
     </v-form>
-  </v-container>
+  </div>
 </template>
 
 <script setup>
@@ -168,3 +163,14 @@ onMounted(() => {
   initiallyAssigned.value = props.assignment.assigned;
 });
 </script>
+
+<style scoped>
+/* details belong to the day above: indented, no negative margins */
+.assignment-details {
+  padding-left: 32px;
+}
+
+.assignment-day + .assignment-day {
+  border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+</style>

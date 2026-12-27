@@ -9,17 +9,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "../support/fixtures.js";
 import { BookingPage } from "../support/booking.js";
+import { t } from "../support/ui.js";
 import { adminJumpday, appointment, isoDate } from "../support/data.js";
 
 const KNOWN = {
-  // Phase 3 (staff back office): unlabeled selects in the slot table, the
-  // read-only note textarea, Vuetify's month button in the calendar.
-  "admin-jumpdays": ["label", "label-content-name-mismatch"],
-  "admin-appointments": ["label", "label-content-name-mismatch"],
-  // Phase 3 (R6): the tandemmaster/videoflyer availability tables scroll
-  // horizontally on phones without being keyboard focusable.
-  "admin-appointments@mobile": ["scrollable-region-focusable"],
-  "admin-jumpdays@mobile": ["scrollable-region-focusable"],
+  // Vuetify's own month/year button in the date picker: its aria-label
+  // ("Monat wählen") differs from the visible text. Not ours to fix.
+  "admin-jumpdays": ["label-content-name-mismatch"],
+  "admin-appointments": ["label-content-name-mismatch"],
 };
 
 async function expectAccessible(page, screen, viewport) {
@@ -92,10 +89,10 @@ for (const viewport of [
       await expectAccessible(page, "admin-jumpdays", viewport.name);
 
       await page.goto(`/de/appointments?date=${isoDate(adminJumpday())}`);
-      await expect(page.locator(".text-h5").first()).toBeVisible();
+      await expect(page.locator("h2.appointment-time").first()).toBeVisible();
       await expectAccessible(page, "admin-appointments", viewport.name);
 
-      await page.locator(".v-card-title button").first().click();
+      await page.locator("a.appointment-link").first().click();
       await expect(page).toHaveURL(/appointments\/\d+/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectAccessible(page, "admin-appointment-details", viewport.name);
@@ -112,7 +109,8 @@ for (const viewport of [
     test("tandemmaster profile", async ({ page, api, loginAs }) => {
       await loginAs("tandemmaster");
       await page.goto("/de/profile");
-      await expect(page.getByRole("heading", { name: "tm@e2e.example" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: t("profile") })).toBeVisible();
+    await expect(page.getByText("tm@e2e.example")).toBeVisible();
       await expectAccessible(page, "tm-profile", viewport.name);
     });
   });

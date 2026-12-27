@@ -412,5 +412,23 @@
     "message": "Bitte gib in der Suchmaske ein, wie viele Tandemsprünge und (falls gewünscht) zusätzliche Videos du buchen möchtest. {br}Für Gruppen ab 5 Personen schreib uns bitte eine E-Mail ({mail}). {br}Weitere Antworten findest du in unseren {faq}. Oder ruf uns an: {tel}.",
     "title": "Willkommen beim {name}"
   },
-  "zip": "PLZ"
+  "zip": "PLZ",
+  "appointmentState": {
+    "UNCONFIRMED": "Unbestätigt",
+    "CONFIRMED": "Bestätigt",
+    "ACTIVE": "Aktiv",
+    "DONE": "Erledigt",
+    "label": "Status von {name}",
+    "changeError": "Status konnte nicht geändert werden. Bitte versuche es erneut.",
+    "changed": "{name}: {state}"
+  },
+  "nav": {
+    "operations": "Betrieb",
+    "team": "Team",
+    "account": "Konto"
+  },
+  "undo": "Rückgängig",
+  "slotRemoved": "Slot {time} entfernt. Mit „Aktualisieren“ speichern.",
+  "appointmentsEmpty": "Für diesen Tag gibt es keine Termine.",
+  "noJumpday": "An diesem Tag ist kein Sprungbetrieb."
 }

@@ -49,7 +49,10 @@ describe('ProfileView.vue', () => {
       stores: defaultStores(),
     })
     await flushPromises()
-    expect(wrapper.html()).toContain('admin@example.com')
+    expect(wrapper.findComponent({ name: 'PageHeader' }).props()).toMatchObject({
+      title: 'profile',
+      subtitle: 'admin@example.com',
+    })
   })
 
   it('shows roles list', async () => {

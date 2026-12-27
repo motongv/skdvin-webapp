@@ -9,7 +9,7 @@ import { VApp } from 'vuetify/components/VApp';
 import { VAppBar, VAppBarNavIcon, VAppBarTitle } from 'vuetify/components/VAppBar';
 import { VMain } from 'vuetify/components/VMain';
 import { VContainer, VRow, VCol, VSpacer } from 'vuetify/components/VGrid';
-import { VCard, VCardTitle, VCardText, VCardActions } from 'vuetify/components/VCard';
+import { VCard, VCardItem, VCardTitle, VCardText, VCardActions } from 'vuetify/components/VCard';
 import { VBtn } from 'vuetify/components/VBtn';
 import { VIcon } from 'vuetify/components/VIcon';
 import { VTextField } from 'vuetify/components/VTextField';
@@ -20,7 +20,10 @@ import { VCheckbox } from 'vuetify/components/VCheckbox';
 import { VRadio } from 'vuetify/components/VRadio';
 import { VRadioGroup } from 'vuetify/components/VRadioGroup';
 import { VSwitch } from 'vuetify/components/VSwitch';
-import { VList, VListItem, VListItemTitle, VListGroup } from 'vuetify/components/VList';
+import { VList, VListItem, VListItemTitle, VListGroup, VListSubheader } from 'vuetify/components/VList';
+import { VBtnToggle } from 'vuetify/components/VBtnToggle';
+import { VSkeletonLoader } from 'vuetify/components/VSkeletonLoader';
+import { VProgressLinear } from 'vuetify/components/VProgressLinear';
 import { VNavigationDrawer } from 'vuetify/components/VNavigationDrawer';
 import { VMenu } from 'vuetify/components/VMenu';
 import { VDialog } from 'vuetify/components/VDialog';
@@ -50,6 +53,7 @@ const components = {
   VRow,
   VCol,
   VCard,
+  VCardItem,
   VCardTitle,
   VCardText,
   VCardActions,
@@ -67,6 +71,10 @@ const components = {
   VListItem,
   VListItemTitle,
   VListGroup,
+  VListSubheader,
+  VBtnToggle,
+  VSkeletonLoader,
+  VProgressLinear,
   VNavigationDrawer,
   VMenu,
   VDialog,

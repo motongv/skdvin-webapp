@@ -1,22 +1,6 @@
 <template>
   <v-container fluid>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar><v-row>
-      <v-col>
-        <h1>{{ $t("settings.settings") }}</h1>
-      </v-col>
-    </v-row><v-row>
+    <PageHeader :title="$t('settings.settings')" /><v-row>
       <v-col>
         <AdminSettingsPanel
           :admin-settings="tmpSettings.adminSettings"
@@ -51,6 +35,8 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
+import { useNotify } from "@/composables/useNotify";
 import { ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
@@ -59,13 +45,11 @@ import AdminSettingsPanel from "../components/settings/AdminSettingsPanel.vue";
 import LanguageSettingsPanel from "../components/settings/LanguageSettingsPanel.vue";
 import CommonSettingsPanel from "../components/settings/CommonSettingsPanel.vue";
 
+const notify = useNotify();
 const { t } = useI18n();
 const auth = useAuth0();
 const settingsStore = useSettingsStore();
 
-const showHint = ref(false);
-const hintText = ref("");
-const hintColor = ref("");
 const loading = ref(true);
 const tmpSettings = ref({
   adminSettings: {
@@ -145,14 +129,11 @@ async function saveSettings() {
 
 async function handleHint(result) {
   if (result.success) {
-    hintText.value = t("settings.save.successful");
-    hintColor.value = "success";
+    notify.success(t("settings.save.successful"));
     await loadCommonSettings();
   } else {
-    hintText.value = t("settings.save.error");
-    hintColor.value = "error";
+    notify.error(t("settings.save.error"));
   }
-  showHint.value = true;
 }
 
 function updateAdminSettings(adminSettings) {

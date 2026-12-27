@@ -1,5 +1,6 @@
 <template>
   <v-data-table
+    mobile-breakpoint="sm"
     :headers="researchTableHeaders"
     :items="getGroupSlots"
     show-expand

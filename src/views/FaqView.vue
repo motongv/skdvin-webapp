@@ -1,10 +1,6 @@
 <template>
   <v-container>
-    <v-row>
-      <v-col>
-        <h1>{{ $t("faq.faq") }}</h1>
-      </v-col>
-    </v-row><v-row>
+    <PageHeader :title="$t('faq.faq')" /><v-row>
       <v-col>
         <v-expansion-panels>
           <v-expansion-panel
@@ -28,6 +24,7 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
 import { computed } from "vue";
 import { useSettingsStore } from "@/stores/settings";
 

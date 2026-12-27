@@ -1,17 +1,12 @@
 <template>
   <v-container fluid>
-    <div v-if="loading">
-      <v-row>
-        <v-alert type="info">
-          <v-progress-circular indeterminate />
-          {{ message }}
-        </v-alert>
-      </v-row>
-    </div>
+    <LoadingState
+      v-if="loading"
+      :message="message"
+      skeleton="heading, card, card"
+    />
     <div v-if="!loading && authorized">
-      <v-row>
-        <h1>{{ $t("appointment.appointments") }}</h1>
-      </v-row>
+      <PageHeader :title="$t('appointment.appointments')" />
       <v-row>
         <v-col
           :cols="12"
@@ -54,27 +49,49 @@
           <AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" />
         </v-col>
       </v-row>
-      <v-row
+      <v-alert
+        v-if="!jumpday.jumping && getBookedTimes.length === 0"
+        type="info"
+        class="mt-4"
+      >
+        {{ $t("noJumpday") }}
+      </v-alert>
+      <v-alert
+        v-else-if="getBookedTimes.length === 0"
+        type="info"
+        class="mt-4"
+      >
+        {{ $t("appointmentsEmpty") }}
+      </v-alert>
+      <section
         v-for="time in getBookedTimes"
         :key="time"
         class="pt-4"
+        :aria-labelledby="`time-${time}`"
       >
-        <v-col cols="12">
-          <div class="text-h5 mb-2">
-            {{ time }}
-          </div>
-          <v-divider />
-        </v-col>
-        <v-col
-          v-for="appointment in getAppointmentsByTime(time)"
-          :key="appointment.appointmentId"
-          :lg="3"
-          :md="4"
-          :sm="6"
+        <h2
+          :id="`time-${time}`"
+          class="appointment-time text-h5 mb-2"
         >
-          <AppointmentOverview :appointment="appointment" />
-        </v-col>
-      </v-row>
+          {{ time }}
+          <span class="text-body-1 text-medium-emphasis">
+            · {{ tandemsAt(time) }}× {{ $t("tandem.tandem") }}
+          </span>
+        </h2>
+        <v-divider class="mb-3" />
+        <v-row>
+          <v-col
+            v-for="appointment in getAppointmentsByTime(time)"
+            :key="appointment.appointmentId"
+            cols="12"
+            sm="6"
+            md="4"
+            lg="3"
+          >
+            <AppointmentOverview :appointment="appointment" />
+          </v-col>
+        </v-row>
+      </section>
     </div>
     <div v-if="!loading && !authorized">
       <v-row>
@@ -87,6 +104,8 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
+import LoadingState from "@/components/LoadingState.vue";
 import { ref, computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -199,6 +218,10 @@ function dateSelected(newDate) {
   date.value = newDate;
   loadAppointments();
   loadJumpday();
+}
+
+function tandemsAt(time) {
+  return getAppointmentsByTime(time).reduce((sum, a) => sum + (a.tandem ?? 0), 0);
 }
 
 function getAppointmentsByTime(time) {

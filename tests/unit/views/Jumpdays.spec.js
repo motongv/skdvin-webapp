@@ -27,7 +27,7 @@ describe('JumpdaysView.vue', () => {
     // Wait for onMounted async logic (getJumpdays) to complete
     await flushPromises()
 
-    expect(wrapper.find('h1').text()).toContain('jumpday')
+    expect(wrapper.findComponent({ name: 'PageHeader' }).props('title')).toBe('jumpday.jumpdays')
   })
 
   it('displays calendar picker', async () => {

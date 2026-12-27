@@ -30,6 +30,7 @@
         </v-row>
       </v-footer>
     </v-main>
+    <AppSnackbar />
     <v-overlay
       v-model="overlay"
       class="align-center justify-center"
@@ -53,6 +54,7 @@ import { useLocale } from 'vuetify';
 import { useRouter } from 'vue-router';
 import * as Sentry from "@sentry/vue";
 import NavBar from "@/components/NavBar.vue";
+import AppSnackbar from "@/components/AppSnackbar.vue";
 import { useSettingsStore } from "@/stores/settings";
 import { useAppointmentsStore } from "@/stores/appointments";
 
