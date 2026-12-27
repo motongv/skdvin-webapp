@@ -25,6 +25,12 @@
         >
           <v-list-item-title>{{ $t("faq.faq") }}</v-list-item-title>
         </v-list-item>
+        <v-list-subheader
+          v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
+          class="text-uppercase"
+        >
+          {{ $t("nav.operations") }}
+        </v-list-subheader>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
           link
@@ -48,6 +54,14 @@
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
           link
+          :to="'/' + locale + '/research'"
+          prepend-icon="mdi-magnify"
+        >
+          <v-list-item-title>{{ $t("research.research") }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item
+          v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
+          link
           :to="'/' + locale + '/legacy-vouchers'"
           prepend-icon="mdi-file-certificate"
         >
@@ -57,6 +71,12 @@
             }}
           </v-list-item-title>
         </v-list-item>
+        <v-list-subheader
+          v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
+          class="text-uppercase"
+        >
+          {{ $t("nav.team") }}
+        </v-list-subheader>
         <v-list-item
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
           link
@@ -81,14 +101,12 @@
             }}
           </v-list-item-title>
         </v-list-item>
-        <v-list-item
-          v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdminOrModerator"
-          link
-          :to="'/' + locale + '/research'"
-          prepend-icon="mdi-magnify"
+        <v-list-subheader
+          v-if="!auth.isLoading.value && auth.isAuthenticated.value"
+          class="text-uppercase"
         >
-          <v-list-item-title>{{ $t("research.research") }}</v-list-item-title>
-        </v-list-item>
+          {{ $t("nav.account") }}
+        </v-list-subheader>
         <v-list-group
           v-if="!auth.isLoading.value && auth.isAuthenticated.value && isAdmin"
         >

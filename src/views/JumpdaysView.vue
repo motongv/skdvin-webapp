@@ -1,15 +1,12 @@
 <template>
   <v-container fluid>
-    <div v-if="loading">
-      <v-row>
-        <v-alert type="info">
-          <v-progress-circular indeterminate />
-          {{ message }}
-        </v-alert>
-      </v-row>
-    </div>
+    <LoadingState
+      v-if="loading"
+      :message="message"
+      skeleton="heading, card, card"
+    />
     <div v-if="!loading && authorized">
-      <h1>{{ $t("jumpday.jumpdays") }}</h1>
+      <PageHeader :title="$t('jumpday.jumpdays')" />
       <v-row>
         <v-col
           :cols="12"
@@ -76,6 +73,8 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
+import LoadingState from "@/components/LoadingState.vue";
 import { ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";

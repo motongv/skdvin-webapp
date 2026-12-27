@@ -1,19 +1,6 @@
 <template>
   <v-card>
     <v-container>
-      <v-snackbar
-        v-model="showHint"
-        :color="hintColor"
-        :timeout="5000"
-      >
-        {{ hintText }}
-        <v-btn
-          variant="text"
-          @click="showHint = false"
-        >
-          {{ $t("ok") }}
-        </v-btn>
-      </v-snackbar>
       <v-card-text>
         <v-form
           ref="form"
@@ -30,37 +17,58 @@
           </v-row>
           <div>
             <v-row v-if="!jumpday.slots && jumpday.jumping">
-              {{ $t("from") }}
-              <v-col cols="2">
-                <v-select
-                  v-model="settings.startHour"
-                  :items="hours"
-                  :label="$t('timeUnit.hour')"
-                />
+              <v-col
+                cols="12"
+                sm="6"
+                md="4"
+              >
+                <fieldset class="time-range">
+                  <legend class="text-subtitle-2 mb-1">
+                    {{ $t("from") }}
+                  </legend>
+                  <div class="d-flex ga-2">
+                    <v-select
+                      v-model="settings.startHour"
+                      :items="hours"
+                      :label="$t('timeUnit.hour')"
+                    />
+                    <v-select
+                      v-model="settings.startMinute"
+                      :items="minutes"
+                      :label="$t('timeUnit.minute')"
+                    />
+                  </div>
+                </fieldset>
               </v-col>
-              <v-col cols="2">
-                <v-select
-                  v-model="settings.startMinute"
-                  :items="minutes"
-                  :label="$t('timeUnit.minute')"
-                />
+              <v-col
+                cols="12"
+                sm="6"
+                md="4"
+              >
+                <fieldset class="time-range">
+                  <legend class="text-subtitle-2 mb-1">
+                    {{ $t("to") }}
+                  </legend>
+                  <div class="d-flex ga-2">
+                    <v-select
+                      v-model="settings.endHour"
+                      :items="hours"
+                      :label="$t('timeUnit.hour')"
+                    />
+                    <v-select
+                      v-model="settings.endMinute"
+                      :items="minutes"
+                      :label="$t('timeUnit.minute')"
+                    />
+                  </div>
+                </fieldset>
               </v-col>
-              {{ $t("to") }}
-              <v-col cols="2">
-                <v-select
-                  v-model="settings.endHour"
-                  :items="hours"
-                  :label="$t('timeUnit.hour')"
-                />
-              </v-col>
-              <v-col cols="2">
-                <v-select
-                  v-model="settings.endMinute"
-                  :items="minutes"
-                  :label="$t('timeUnit.minute')"
-                />
-              </v-col>
-              <v-col cols="2">
+              <v-col
+                cols="12"
+                sm="6"
+                md="4"
+                class="align-self-end"
+              >
                 <v-select
                   v-model="settings.sequence"
                   :items="sequences"
@@ -69,7 +77,10 @@
               </v-col>
             </v-row>
             <v-row v-if="jumpday.jumping && jumpday.slots">
-              <v-col cols="2">
+              <v-col
+                cols="6"
+                sm="3"
+              >
                 <v-select
                   v-model="addHour"
                   :items="hours"
@@ -80,7 +91,10 @@
                   :label="$t('timeUnit.hour')"
                 />
               </v-col>
-              <v-col cols="2">
+              <v-col
+                cols="6"
+                sm="3"
+              >
                 <v-select
                   v-model="addMinute"
                   :items="minutes"
@@ -93,7 +107,10 @@
               </v-col>
             </v-row>
             <v-row v-if="jumpday.jumping">
-              <v-col cols="3">
+              <v-col
+                cols="6"
+                sm="3"
+              >
                 <v-select
                   v-model="settings.tandem"
                   :items="counts"
@@ -101,7 +118,10 @@
                   :rules="[lessVideoThanTandemRule]"
                 />
               </v-col>
-              <v-col cols="3">
+              <v-col
+                cols="6"
+                sm="3"
+              >
                 <v-select
                   v-model="settings.picOrVid"
                   :items="countsZero"
@@ -112,7 +132,10 @@
                   ]"
                 />
               </v-col>
-              <v-col cols="3">
+              <v-col
+                cols="6"
+                sm="3"
+              >
                 <v-select
                   v-model="settings.picAndVid"
                   :items="countsZero"
@@ -123,7 +146,10 @@
                   ]"
                 />
               </v-col>
-              <v-col cols="3">
+              <v-col
+                cols="6"
+                sm="3"
+              >
                 <v-select
                   v-model="settings.handcam"
                   :items="countsZero"
@@ -132,10 +158,10 @@
                 />
               </v-col>
             </v-row>
-            <v-row>
+            <div class="d-flex flex-wrap ga-2 mt-2">
               <v-btn
                 v-if="jumpday.jumping && !jumpday.slots"
-                class="ma-1"
+                color="primary"
                 :loading="updating"
                 :disabled="updating"
                 @click="saveJumpday"
@@ -144,32 +170,34 @@
               </v-btn>
               <v-btn
                 v-if="jumpday.jumping && jumpday.slots"
-                class="ma-1"
+                variant="tonal"
+                prepend-icon="mdi-plus"
+                :disabled="updating"
+                @click="addSlot"
+              >
+                {{ $t("slot.add") }}
+              </v-btn>
+              <v-btn
+                v-if="jumpday.jumping && jumpday.slots"
                 color="primary"
                 :loading="updating"
                 :disabled="updating"
                 @click="updateJumpday"
               >
                 {{ $t("update") }}
-              </v-btn><v-btn
-                v-if="jumpday.jumping && jumpday.slots"
-                class="ma-1"
-                :loading="updating"
-                :disabled="updating"
-                @click="addSlot"
-              >
-                {{ $t("slot.add") }}
-              </v-btn><v-btn
+              </v-btn>
+              <v-btn
                 v-if="!jumpday.jumping && jumpday.slots"
-                class="ma-1"
-                color="primary"
+                color="error"
+                variant="flat"
+                prepend-icon="mdi-delete-outline"
                 :loading="updating"
                 :disabled="updating"
                 @click="deleteJumpday"
               >
                 {{ $t("jumpday.delete") }}
               </v-btn>
-            </v-row>
+            </div>
           </div>
         </v-form>
       </v-card-text>
@@ -178,6 +206,7 @@
 </template>
 
 <script setup>
+import { useNotify } from "@/composables/useNotify";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
@@ -185,6 +214,7 @@ import { useSettingsStore } from "@/stores/settings";
 import { useJumpdayStore } from "@/stores/jumpday";
 import { DateTime, Duration } from "luxon";
 
+const notify = useNotify();
 const props = defineProps({
   jumpday: {
     type: Object,
@@ -233,9 +263,6 @@ const hours = [
 const minutes = ["00", "15", "30", "45"];
 const sequences = ["0:30", "1:00", "1:30", "2:00", "2:30"];
 const updating = ref(false);
-const showHint = ref(false);
-const hintText = ref("");
-const hintColor = ref("");
 const valid = ref(false);
 const loading = ref(false);
 const form = ref(null);
@@ -350,15 +377,12 @@ function toggleJumping() {
 
 function handleHint(result) {
   if (result.success) {
-    hintText.value = t("jumpday.update.successful");
-    hintColor.value = "success";
+    notify.success(t("jumpday.update.successful"));
   } else {
-    hintText.value = t("jumpday.update.error", {
+    notify.error(t("jumpday.update.error", {
       message: result.message,
-    });
-    hintColor.value = "error";
+    }));
   }
-  showHint.value = true;
 }
 
 function timeExistsRule() {
@@ -423,3 +447,13 @@ onMounted(async () => {
   await loadSettings();
 });
 </script>
+
+<style scoped>
+/* groups hour + minute under "from" / "to"; no visual frame */
+.time-range {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+</style>

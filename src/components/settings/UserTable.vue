@@ -1,18 +1,5 @@
 <template>
   <v-card>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar>
     <v-dialog
       v-model="dialog"
       max-width="500px"
@@ -49,6 +36,7 @@
     </v-dialog>
 
     <v-data-table
+      mobile-breakpoint="sm"
       :headers="headers"
       :items="users"
       :server-items-length="total"
@@ -78,11 +66,13 @@
 </template>
 
 <script setup>
+import { useNotify } from "@/composables/useNotify";
 import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuth0 } from '@auth0/auth0-vue';
 import { useUsersStore } from "@/stores/users";
 
+const notify = useNotify();
 const { t } = useI18n();
 const auth = useAuth0();
 const usersStore = useUsersStore();
@@ -95,9 +85,6 @@ const headers = computed(() => [
   { title: t("roles"), key: "roles" },
   { title: t("actions"), key: "actions", sortable: false },
 ]);
-const hintText = ref("");
-const hintColor = ref("");
-const showHint = ref(false);
 const loading = ref(true);
 const roles = ref([]);
 const users = ref([]);
@@ -148,13 +135,10 @@ const updateUser = async () => {
   dialog.value = false;
   loading.value = false;
   if (result == "") {
-    hintText.value = t("user.update.successful");
-    hintColor.value = "success";
+    notify.success(t("user.update.successful"));
   } else {
-    hintText.value = t("user.update.error");
-    hintColor.value = "error";
+    notify.error(t("user.update.error"));
   }
-  showHint.value = true;
   await loadUsers();
 };
 

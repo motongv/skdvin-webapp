@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mountComponent, mockAdmin } from '../helpers'
+import { useNotify } from '@/composables/useNotify'
 import JumpdayTable from '@/components/JumpdayTable.vue'
 
 const defaultSlot = (overrides = {}) => ({
@@ -51,6 +52,22 @@ describe('JumpdayTable.vue', () => {
     expect(wrapper.emitted('update-jumpday')).toBeTruthy()
     const updatedJumpday = wrapper.emitted('update-jumpday')[0][0]
     expect(updatedJumpday.slots).toHaveLength(0)
+  })
+
+  it('removing a slot offers an undo that restores it', async () => {
+    const slot = defaultSlot({ tandemBooked: 0 })
+    const jumpday = jumpingJumpday([slot])
+    const wrapper = await mountComponent(JumpdayTable, {
+      props: { jumpday },
+      auth: mockAdmin(),
+    })
+    wrapper.vm.deleteSlot(slot)
+    const notify = useNotify()
+    expect(notify.state).toMatchObject({ show: true, color: 'info', text: 'slotRemoved' })
+    expect(notify.state.action.label).toBe('undo')
+    notify.runAction()
+    const restored = wrapper.emitted('update-jumpday')[1][0]
+    expect(restored.slots.map((s) => s.time)).toEqual(['10:00'])
   })
 
   it('calculateItems returns array starting from minCount', async () => {

@@ -1,8 +1,13 @@
 <template>
   <div>
     <v-card>
-      <v-card-title>{{ $t("videoflyer.available") }}</v-card-title>
-      <v-table>
+      <v-card-title
+        tag="h2"
+        class="text-h6"
+      >
+        {{ $t("videoflyer.available") }}
+      </v-card-title>
+      <v-table v-scroll-region="$t('videoflyer.available')">
         <thead>
           <tr>
             <th scope="col">
@@ -75,6 +80,7 @@
 </template>
 
 <script setup>
+import { vScrollRegion } from "@/directives/scrollRegion";
 defineProps({
   videoflyers: {
     type: Array,

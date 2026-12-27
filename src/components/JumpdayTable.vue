@@ -48,6 +48,7 @@
                   <td>
                     <v-select
                       v-model="slot.tandemTotal"
+                      :aria-label="`${slot.time}: ${$t('tandem.tandems')} – ${$t('slot.slots')}`"
                       :items="calculateItems(slot.tandemBooked)"
                       :rules="[lessVideoThanTandemRule(slot)]"
                     />
@@ -60,6 +61,7 @@
                   <td>
                     <v-select
                       v-model="slot.picOrVidTotal"
+                      :aria-label="`${slot.time}: ${$t('picOrVid.picOrVid')} – ${$t('slot.slots')}`"
                       :items="calculateItemsZero(slot.picOrVidBooked)"
                       :rules="[
                         lessVideoThanTandemRule(slot),
@@ -75,6 +77,7 @@
                   <td>
                     <v-select
                       v-model="slot.picAndVidTotal"
+                      :aria-label="`${slot.time}: ${$t('picAndVid.picAndVid')} – ${$t('slot.slots')}`"
                       :items="calculateItemsZero(slot.picAndVidBooked)"
                       :rules="[
                         lessVideoThanTandemRule(slot),
@@ -90,6 +93,7 @@
                   <td>
                     <v-select
                       v-model="slot.handcamTotal"
+                      :aria-label="`${slot.time}: ${$t('handcam.handcam')} – ${$t('slot.slots')}`"
                       :items="calculateItemsZero(slot.handcamBooked)"
                       :rules="[lessVideoThanTandemRule(slot)]"
                     />
@@ -120,6 +124,7 @@
 
 <script setup>
 import { useI18n } from "vue-i18n";
+import { useNotify } from "@/composables/useNotify";
 
 const props = defineProps({
   jumpday: {
@@ -133,6 +138,7 @@ const props = defineProps({
 const emit = defineEmits(["update-jumpday"]);
 
 const { t } = useI18n();
+const notify = useNotify();
 
 function calculateItems(minCount) {
   if (typeof minCount !== "undefined") {
@@ -150,10 +156,16 @@ function calculateItemsZero(minCount) {
   return [...Array(11).keys()];
 }
 
+// Removing a slot only changes the unsaved jumpday ("Update" saves it), so
+// instead of a confirmation dialog offer an undo and say how to save.
 function deleteSlot(slot) {
-  let tmpJumpday = JSON.parse(JSON.stringify(props.jumpday));
+  const before = JSON.parse(JSON.stringify(props.jumpday));
+  const tmpJumpday = JSON.parse(JSON.stringify(props.jumpday));
   tmpJumpday.slots = tmpJumpday.slots.filter((s) => s.time !== slot.time);
   emit("update-jumpday", tmpJumpday);
+  notify.info(t("slotRemoved", { time: slot.time }), {
+    action: { label: t("undo"), handler: () => emit("update-jumpday", before) },
+  });
 }
 
 function lessVideoThanTandemRule(slot) {

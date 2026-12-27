@@ -1,22 +1,7 @@
 <template>
   <v-container fluid>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar>
     <div v-if="authorized">
-      <v-row>
-        <h1>{{ $t("voucher.legacy-vouchers") }}</h1>
-      </v-row>
+      <PageHeader :title="$t('voucher.legacy-vouchers')" />
       <v-row>
         <v-col
           :cols="12"
@@ -168,12 +153,15 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
+import { useNotify } from "@/composables/useNotify";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { useLegacyVouchersStore } from "@/stores/legacy-vouchers";
 import { DateTime } from "luxon";
 
+const notify = useNotify();
 const { t } = useI18n();
 const auth = useAuth0();
 const legacyVouchersStore = useLegacyVouchersStore();
@@ -183,9 +171,6 @@ const authorized = ref(false);
 const message = ref("");
 const voucherId = ref(null);
 const voucherData = ref(null);
-const hintText = ref("");
-const hintColor = ref("");
-const showHint = ref(false);
 
 const expiredYears = computed(() => {
   if (voucherData.value !== null) {
@@ -232,13 +217,10 @@ async function redeemVoucher() {
   voucherData.value = result.payload;
 
   if (result.success) {
-    hintText.value = t("voucher.redeem-successful");
-    hintColor.value = "success";
+    notify.success(t("voucher.redeem-successful"));
   } else {
-    hintText.value = t("voucher.redeem-error");
-    hintColor.value = "error";
+    notify.error(t("voucher.redeem-error"));
   }
-  showHint.value = true;
   loading.value = false;
 }
 

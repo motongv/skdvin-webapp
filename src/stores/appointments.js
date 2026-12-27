@@ -70,18 +70,21 @@ export const useAppointmentsStore = defineStore('appointments', {
       return appointment;
     },
 
+    // Optimistic: the card shows the new state at once and goes back to the
+    // previous one if the API refuses. Returns "" or the error.
     async updateAppointmentState(appointmentId, appointmentState, token) {
-      await appointmentService.updateAppointmentState(
+      const appointment = this.appointments?.find(
+        (a) => a.appointmentId === appointmentId
+      );
+      const previous = appointment?.state;
+      if (appointment) appointment.state = appointmentState.state;
+      const error = await appointmentService.updateAppointmentState(
         appointmentId,
         appointmentState,
         token
       );
-      const index = this.appointments?.findIndex(
-        (a) => a.appointmentId === appointmentId
-      );
-      if (index !== -1) {
-        this.appointments[index].state = appointmentState.state;
-      }
+      if (error && appointment) appointment.state = previous;
+      return error;
     },
 
     async updateAppointment(appointment, token) {

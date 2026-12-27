@@ -1,19 +1,7 @@
 <template>
   <v-card>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar>
     <v-data-table
+      mobile-breakpoint="sm"
       :headers="headers"
       :items="tandemmaster"
       :search="search"
@@ -142,12 +130,14 @@
 </template>
 
 <script setup>
+import { useNotify } from "@/composables/useNotify";
 import { ref, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { useTandemmasterStore } from "@/stores/tandemmaster";
 import EditTandemmaster from "./EditTandemmaster.vue";
 
+const notify = useNotify();
 const props = defineProps({
   tandemmaster: {
     type: Array,
@@ -164,9 +154,6 @@ const tandemmasterStore = useTandemmasterStore();
 
 const valid = ref(false);
 const dialog = ref(false);
-const hintText = ref("");
-const hintColor = ref("");
-const showHint = ref(false);
 const editedIndex = ref(-1);
 const search = ref("");
 const updating = ref(false);
@@ -253,14 +240,11 @@ async function saveTandemmaster() {
     );
     updating.value = false;
     if (result.success) {
-      hintText.value = t("tandemmaster.save.successful");
-      hintColor.value = "success";
+      notify.success(t("tandemmaster.save.successful"));
       close();
     } else {
-      hintText.value = t("tandemmaster.save.error");
-      hintColor.value = "error";
+      notify.error(t("tandemmaster.save.error"));
     }
-    showHint.value = true;
   }
 }
 
@@ -274,14 +258,11 @@ async function updateTandemmaster() {
     );
     updating.value = false;
     if (result.success) {
-      hintText.value = t("tandemmaster.update.successful");
-      hintColor.value = "success";
+      notify.success(t("tandemmaster.update.successful"));
       close();
     } else {
-      hintText.value = t("tandemmaster.update.error");
-      hintColor.value = "error";
+      notify.error(t("tandemmaster.update.error"));
     }
-    showHint.value = true;
   }
 }
 
@@ -293,13 +274,10 @@ async function deleteTandemmaster(item) {
   );
   updating.value = false;
   if (result.success) {
-    hintText.value = t("tandemmaster.delete.successful");
-    hintColor.value = "success";
+    notify.success(t("tandemmaster.delete.successful"));
   } else {
-    hintText.value = t("tandemmaster.delete.error");
-    hintColor.value = "error";
+    notify.error(t("tandemmaster.delete.error"));
   }
-  showHint.value = true;
 }
 
 function assignTandemmaster(item) {

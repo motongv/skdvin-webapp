@@ -1,59 +1,95 @@
 <template>
   <div>
     <v-card>
-      <!-- <v-card class="d-inline-block mx-auto"> -->
-      <v-card-title>{{ $t("statistics.header") }}</v-card-title>
+      <v-card-title
+        tag="h2"
+        class="text-h6"
+      >
+        {{ $t("statistics.header") }}
+      </v-card-title>
       <v-container>
         <v-card-text>
           <v-row>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("tandems.booked") }}</h5>
-                <h2>{{ tandemsBooked }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("tandems.booked") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ tandemsBooked }}
+                </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("picOrVid.booked") }}</h5>
-                <h2>{{ picOrVidBooked }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("picOrVid.booked") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ picOrVidBooked }}
+                </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("picAndVid.booked") }}</h5>
-                <h2>{{ picAndVidBooked }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("picAndVid.booked") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ picAndVidBooked }}
+                </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("handcam.booked") }}</h5>
-                <h2>{{ handcamBooked }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("handcam.booked") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ handcamBooked }}
+                </p>
               </div>
             </v-col>
           </v-row>
           <v-row>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("tandems.available") }}</h5>
-                <h2>{{ tandemsAvailable }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("tandems.available") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ tandemsAvailable }}
+                </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("picOrVid.available") }}</h5>
-                <h2>{{ picOrVidAvailable }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("picOrVid.available") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ picOrVidAvailable }}
+                </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("picAndVid.available") }}</h5>
-                <h2>{{ picAndVidAvailable }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("picAndVid.available") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ picAndVidAvailable }}
+                </p>
               </div>
             </v-col>
             <v-col>
               <div class="text-center">
-                <h5>{{ $t("handcam.available") }}</h5>
-                <h2>{{ handcamAvailable }}</h2>
+                <p class="text-body-2 text-medium-emphasis">
+                  {{ $t("handcam.available") }}
+                </p>
+                <p class="text-h5 font-weight-medium">
+                  {{ handcamAvailable }}
+                </p>
               </div>
             </v-col>
           </v-row>

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mountComponent, mockUnauthenticated, mockAuthenticatedUser, createMockSettingsStore } from '../helpers'
+import { mountComponent, mockUnauthenticated, mockAuthenticatedUser, mockAdmin, createMockSettingsStore } from '../helpers'
 import NavBar from '@/components/NavBar.vue'
 
 describe('NavBar.vue', () => {
@@ -74,5 +74,28 @@ describe('NavBar.vue', () => {
       stores: { settings: settingsStore },
     })
     expect(wrapper.findComponent({ name: 'VAppBar' }).props('color')).toBeUndefined()
+  })
+
+  it('groups the staff entries under operations, team and account', async () => {
+    const wrapper = await mountComponent(NavBar, {
+      auth: mockAdmin(),
+      stores: { settings: settingsStore },
+    })
+    const html = wrapper.html()
+    const pos = (text) => html.indexOf(text)
+    const order = ['nav.operations', 'jumpday.jumpdays', 'appointment.appointments', 'research.research',
+      'voucher.legacy-vouchers', 'nav.team', 'tandemmaster.tandemmaster', 'videoflyer.videoflyer', 'nav.account', 'profile']
+    expect(order.every((text) => pos(text) >= 0)).toBe(true)
+    expect(order.map(pos)).toEqual([...order.map(pos)].sort((a, b) => a - b))
+  })
+
+  it('shows no staff groups to customers', async () => {
+    const wrapper = await mountComponent(NavBar, {
+      auth: mockUnauthenticated(),
+      stores: { settings: settingsStore },
+    })
+    expect(wrapper.html()).not.toContain('nav.operations')
+    expect(wrapper.html()).not.toContain('nav.team')
+    expect(wrapper.html()).not.toContain('nav.account')
   })
 })

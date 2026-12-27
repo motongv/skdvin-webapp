@@ -28,25 +28,56 @@ test.describe("admin: appointments", () => {
   test("lists the day's appointments grouped by time", async ({ page, api }) => {
     await page.goto(`/de/appointments?date=${day}`);
     await expect(page.getByRole("heading", { name: t("appointment.appointments") })).toBeVisible();
-    await expect(page.locator(".text-h5")).toHaveText(["10:00", "11:30"]);
+    const timeHeadings = page.locator("h2.appointment-time");
+    await expect(timeHeadings).toHaveText([/^10:00/, /^11:30/]);
+    // tandems per time: Erika 1 + John 2
+    await expect(timeHeadings.first()).toContainText(`3× ${t("tandem.tandem")}`);
+    // each time group is a region named by its heading
+    await expect(page.getByRole("region", { name: /^10:00/ })).toBeVisible();
     await expect(card(page, erika)).toContainText(`1x ${t("tandem.tandem")}`);
     await expect(card(page, john)).toContainText(`2x ${t("tandem.tandem")}`);
     await expect(card(page, john)).toContainText(`1x ${t("handcam.handcam")}`);
-    await expect(card(page, john).getByRole("textbox")).toHaveValue("Gruppe vom Verein");
-    await expect(card(page, late)).toHaveClass(/bg-amber/);
+    await expect(card(page, john)).toContainText("Gruppe vom Verein");
+    // state as text, not only by colour
+    await expect(card(page, late)).toContainText(t("appointmentState.UNCONFIRMED"));
+    await expect(card(page, erika)).toContainText(t("appointmentState.CONFIRMED"));
     expect(api.calls("GET", `/appointment/date/${day}`)[0].headers.authorization).toBe("Bearer e2e-token");
   });
 
+  const stateButton = (page, a, state) => card(page, a).getByRole("button", { name: t(`appointmentState.${state}`), exact: true });
+
   test("sets an appointment active and done", async ({ page, api }) => {
     await page.goto(`/de/appointments?date=${day}`);
-    await card(page, erika).getByRole("button", { name: t("active") }).click();
-    await expect(card(page, erika)).toHaveClass(/bg-light-green/);
-    await card(page, erika).getByRole("button", { name: t("done") }).click();
-    await expect(card(page, erika)).toHaveClass(/bg-grey/);
+    await expect(stateButton(page, erika, "CONFIRMED")).toHaveAttribute("aria-pressed", "true");
+    await stateButton(page, erika, "ACTIVE").click();
+    await expect(stateButton(page, erika, "ACTIVE")).toHaveAttribute("aria-pressed", "true");
+    await expect(card(page, erika).locator(".v-chip")).toHaveText(t("appointmentState.ACTIVE"));
+    await stateButton(page, erika, "DONE").click();
+    await expect(card(page, erika).locator(".v-chip")).toHaveText(t("appointmentState.DONE"));
     expect(api.calls("PATCH", `/appointment/${erika.appointmentId}`).map((c) => c.body)).toEqual([
       { state: "ACTIVE" },
       { state: "DONE" },
     ]);
+  });
+
+  test("a failed state change goes back and says so", async ({ page, api }) => {
+    api.fail(`PATCH /appointment/${erika.appointmentId}`, 403, "forbidden");
+    await page.goto(`/de/appointments?date=${day}`);
+    await stateButton(page, erika, "ACTIVE").click();
+    await expect(page.getByRole("alert").filter({ hasText: t("appointmentState.changeError") })).toBeVisible();
+    await expect(stateButton(page, erika, "CONFIRMED")).toHaveAttribute("aria-pressed", "true");
+    await expect(card(page, erika).locator(".v-chip")).toHaveText(t("appointmentState.CONFIRMED"));
+  });
+
+  test("the customer name is a real link to the details", async ({ page, api }) => {
+    await page.goto(`/de/appointments?date=${day}`);
+    await expect(card(page, erika).getByRole("link")).toHaveAttribute("href", `/de/appointments/${erika.appointmentId}`);
+  });
+
+  test("a day without appointments says so", async ({ page, api }) => {
+    api.setAppointments([]);
+    await page.goto(`/de/appointments?date=${day}`);
+    await expect(page.getByText(t("appointmentsEmpty"))).toBeVisible();
   });
 
   test("opens details and updates the customer", async ({ page, api }) => {

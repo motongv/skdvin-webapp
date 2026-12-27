@@ -1,18 +1,5 @@
 <template>
   <v-row>
-    <v-snackbar
-      v-model="showHint"
-      :color="hintColor"
-      :timeout="5000"
-    >
-      {{ hintText }}
-      <v-btn
-        variant="text"
-        @click="showHint = false"
-      >
-        {{ $t("ok") }}
-      </v-btn>
-    </v-snackbar>
     <v-col>
       <v-card>
         <v-card-title>
@@ -42,12 +29,10 @@
               </v-btn>
             </v-col>
           </v-row>
-          <v-row v-if="loading">
-            <v-alert type="info">
-              <v-progress-circular indeterminate />
-              {{ message }}
-            </v-alert>
-          </v-row>
+          <LoadingState
+            v-if="loading"
+            :message="message"
+          />
           <v-row class="ma-1">
             <v-col
               v-for="month in jumpMonths()"
@@ -66,7 +51,6 @@
                   <AssignmentSelectionPanel
                     v-for="day in jumpdaysInMonth(month)"
                     :key="day"
-                    class="mt-n5"
                     :assignment="videoflyerDetails.assignments[day]"
                     :day="day"
                     :self-assign="selfAssign"
@@ -96,6 +80,8 @@
 </template>
 
 <script setup>
+import LoadingState from "@/components/LoadingState.vue";
+import { useNotify } from "@/composables/useNotify";
 import { ref, computed, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuth0 } from '@auth0/auth0-vue';
@@ -104,6 +90,7 @@ import { DateTime } from "luxon";
 import { converters } from "../shared/converters";
 import AssignmentSelectionPanel from "./AssignmentSelectionPanel.vue";
 
+const notify = useNotify();
 const props = defineProps({
   videoflyer: {
     type: Object,
@@ -121,9 +108,6 @@ const message = ref("");
 const loading = ref(false);
 const updating = ref(false);
 const videoflyerDetails = ref({});
-const showHint = ref(false);
-const hintText = ref("");
-const hintColor = ref("");
 
 const editable = computed(() => {
   return props.selfAssignmentMode !== "READONLY";
@@ -173,13 +157,10 @@ const updateAssignments = async () => {
   }
 
   if (result.success) {
-    hintText.value = t("videoflyer.update.successful");
-    hintColor.value = "success";
+    notify.success(t("videoflyer.update.successful"));
   } else {
-    hintText.value = t("videoflyer.update.error");
-    hintColor.value = "error";
+    notify.error(t("videoflyer.update.error"));
   }
-  showHint.value = true;
   updating.value = false;
 };
 

@@ -29,7 +29,8 @@ test.describe("roles", () => {
 
     await nav(page).getByText(t("profile")).click();
     await expect(page).toHaveURL(/\/de\/profile$/);
-    await expect(page.getByRole("heading", { name: "tm@e2e.example" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: t("profile") })).toBeVisible();
+    await expect(page.getByText("tm@e2e.example")).toBeVisible();
     // roles are shown with a readable name, not the raw claim value
     await expect(page.getByRole("listitem").filter({ hasText: t("roleNames.ROLE_TANDEMMASTER") })).toBeVisible();
     await expect(page.getByText("ROLE_TANDEMMASTER")).toHaveCount(0);

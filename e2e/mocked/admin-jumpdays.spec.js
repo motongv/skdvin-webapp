@@ -67,6 +67,18 @@ test.describe("admin: jumpdays", () => {
     expect(put.slots.map((s) => s.time)).toEqual(["10:00", "11:30", "14:00"]);
   });
 
+  test("removing a slot can be undone", async ({ page, api }) => {
+    await page.goto("/de/jumpdays");
+    // fixture slots have no bookings, so they can be removed
+    const card11 = slotCard(page, "11:30");
+    await card11.getByRole("button", { name: t("a11y.deleteSlot", { time: "11:30" }) }).click();
+    await expect(card11).toHaveCount(0);
+    await expect(snackbar(page)).toContainText(t("slotRemoved", { time: "11:30" }));
+    await page.locator(".v-snackbar").getByRole("button", { name: t("undo") }).click();
+    await expect(slotCard(page, "11:30")).toBeVisible();
+    expect(api.calls("PUT", /^\/jumpday\//)).toHaveLength(0);
+  });
+
   test("deletes a jumpday without bookings", async ({ page, api }) => {
     const day = isoDate(adminJumpday());
     await page.goto("/de/jumpdays");

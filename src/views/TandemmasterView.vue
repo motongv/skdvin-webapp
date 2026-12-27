@@ -1,17 +1,12 @@
 <template>
   <v-container fluid>
-    <div v-if="loading">
-      <v-row>
-        <v-alert type="info">
-          <v-progress-circular indeterminate />
-          {{ message }}
-        </v-alert>
-      </v-row>
-    </div>
+    <LoadingState
+      v-if="loading"
+      :message="message"
+      skeleton="heading, card, card"
+    />
     <div v-if="!loading && authorized">
-      <v-row>
-        <h1>{{ $t("tandemmaster.tandemmaster") }}</h1>
-      </v-row>
+      <PageHeader :title="$t('tandemmaster.tandemmaster')" />
       <v-row>
         <v-col>
           <TandemmasterList
@@ -41,6 +36,8 @@
 </template>
 
 <script setup>
+import PageHeader from "@/components/PageHeader.vue";
+import LoadingState from "@/components/LoadingState.vue";
 import { ref, computed, onMounted } from "vue";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { useTandemmasterStore } from "@/stores/tandemmaster";

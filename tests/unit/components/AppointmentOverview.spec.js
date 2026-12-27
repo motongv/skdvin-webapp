@@ -63,30 +63,69 @@ describe('AppointmentOverview.vue', () => {
     expect(wrapper.find('textarea').exists()).toBe(false)
   })
 
-  it('computes ACTIVE color as green', async () => {
+  it('links the customer name to the details page with a real link (opens in new tab)', async () => {
     const AppointmentOverview = await getComponent()
-    const appointment = createMockAppointment({ state: 'ACTIVE' })
-    const wrapper = await mountComponent(AppointmentOverview, {
-      props: { appointment },
-    })
-    expect(wrapper.vm.getColorForState).toContain('green')
+    const appointment = createMockAppointment({ appointmentId: 42 })
+    const wrapper = await mountComponent(AppointmentOverview, { props: { appointment } })
+    const link = wrapper.findComponent('a.appointment-link')
+    expect(link.props('to')).toEqual({ name: 'appointment-details', params: { id: 42 } })
+    // not the old <router-link custom> + <button role="link">
+    expect(link.props('custom')).toBeUndefined()
+    expect(wrapper.find('button[role="link"]').exists()).toBe(false)
   })
 
-  it('computes UNCONFIRMED color as amber', async () => {
+  it.each([
+    ['UNCONFIRMED', 'warning', 'mdi-email-alert-outline'],
+    ['CONFIRMED', 'info', 'mdi-check'],
+    ['ACTIVE', 'success', 'mdi-parachute'],
+    ['DONE', 'secondary', 'mdi-check-all'],
+  ])('shows the %s state as text, not by colour only', async (state, color, icon) => {
     const AppointmentOverview = await getComponent()
-    const appointment = createMockAppointment({ state: 'UNCONFIRMED' })
     const wrapper = await mountComponent(AppointmentOverview, {
-      props: { appointment },
+      props: { appointment: createMockAppointment({ state }) },
     })
-    expect(wrapper.vm.getColorForState).toContain('amber')
+    const chip = wrapper.findComponent({ name: 'VChip' })
+    expect(chip.text()).toBe(`appointmentState.${state}`)
+    expect(chip.props()).toMatchObject({ color, prependIcon: icon })
+    expect(wrapper.classes()).toContain(`appointment-card--${state.toLowerCase()}`)
   })
 
-  it('computes DONE color as grey', async () => {
+  it('the state toggle reflects the current state', async () => {
     const AppointmentOverview = await getComponent()
-    const appointment = createMockAppointment({ state: 'DONE' })
+    const wrapper = await mountComponent(AppointmentOverview, {
+      props: { appointment: createMockAppointment({ state: 'ACTIVE' }) },
+    })
+    const toggle = wrapper.findComponent({ name: 'VBtnToggle' })
+    expect(toggle.props('modelValue')).toBe('ACTIVE')
+    const pressed = wrapper.findAllComponents({ name: 'VBtn' }).map((b) => [b.props('value'), b.attributes('aria-pressed')])
+    expect(pressed).toEqual([['CONFIRMED', 'false'], ['ACTIVE', 'true'], ['DONE', 'false']])
+  })
+
+  it('a failed state change shows an error', async () => {
+    const { appointmentService } = await import('@/shared/appointment-service')
+    appointmentService.updateAppointmentState.mockResolvedValueOnce(new Error('nope'))
+    const { useNotify } = await import('@/composables/useNotify')
+    const AppointmentOverview = await getComponent()
+    const appointment = createMockAppointment({ appointmentId: 7, state: 'CONFIRMED' })
     const wrapper = await mountComponent(AppointmentOverview, {
       props: { appointment },
+      auth: mockAdmin(),
+      stores: { appointments: createMockAppointmentsStore({ appointments: [appointment] }) },
     })
-    expect(wrapper.vm.getColorForState).toContain('grey')
+    await wrapper.vm.changeAppointmentState('ACTIVE')
+    expect(useNotify().state).toMatchObject({ show: true, color: 'error', text: 'appointmentState.changeError' })
+    useNotify().close()
+  })
+
+  it('does nothing when the current state is chosen again', async () => {
+    const { appointmentService } = await import('@/shared/appointment-service')
+    appointmentService.updateAppointmentState.mockClear()
+    const AppointmentOverview = await getComponent()
+    const wrapper = await mountComponent(AppointmentOverview, {
+      props: { appointment: createMockAppointment({ state: 'DONE' }) },
+      auth: mockAdmin(),
+    })
+    await wrapper.vm.changeAppointmentState('DONE')
+    expect(appointmentService.updateAppointmentState).not.toHaveBeenCalled()
   })
 })
