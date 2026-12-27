@@ -43,7 +43,9 @@ export const useSettingsStore = defineStore('settings', {
 
     async getCommonSettings(locale) {
       const result = await settingsService.getCommonSettings(locale);
-      this.commonSettings = result.payload;
+      // on failure keep what we have: components read commonSettings.dropzone
+      if (result?.success) this.commonSettings = result.payload;
+      return result;
     },
   },
 });

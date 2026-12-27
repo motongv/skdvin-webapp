@@ -116,6 +116,7 @@ Environment variables (see `.env` and `.env.development` for defaults):
 - `VITE_I18N_LOCALE` - Default locale
 - `VITE_I18N_FALLBACK_LOCALE` - Fallback locale
 - `VITE_API_DOMAIN` - API domain for Sentry tracing
+- `VITE_COMMON_SETTINGS_TIMEOUT_MS` - optional; timeout of the startup settings request (default 15000, `.env.e2e` uses 1500)
 
 ## Testing
 

@@ -9,6 +9,7 @@ const fail = (status, message = "e2e error") => ({ status, body: { success: fals
 
 export class MockApi {
   constructor() {
+    this.hanging = new Set();
     this.state = {
       commonSettings: data.commonSettings(),
       settings: data.adminSettings(),
@@ -30,6 +31,17 @@ export class MockApi {
   /** Make "METHOD /path" (path without /api, regex allowed) answer with an error. */
   fail(route, status = 500, message = "e2e error") {
     this.overrides.set(route, fail(status, message));
+    return this;
+  }
+
+  /** Make "METHOD /path" never answer (a backend that hangs), until unhang(). */
+  hang(route) {
+    this.hanging.add(route);
+    return this;
+  }
+
+  unhang(route) {
+    this.hanging.delete(route);
     return this;
   }
 
@@ -56,6 +68,11 @@ export class MockApi {
       const entry = { method: req.method(), path, query: Object.fromEntries(url.searchParams), body, headers: req.headers() };
       this.requests.push(entry);
 
+      const hangs = [...this.hanging].some((key) => {
+        const [m, p] = key.split(" ");
+        return m === entry.method && new RegExp(`^${p}$`).test(path);
+      });
+      if (hangs) return; // never fulfilled: the app's own timeout has to kick in
       const res = this.respond(entry);
       await route.fulfill({ status: res.status, contentType: "application/json", body: JSON.stringify(res.body) });
     });

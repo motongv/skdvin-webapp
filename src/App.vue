@@ -2,6 +2,25 @@
   <v-app>
     <NavBar />
     <v-main>
+      <v-alert
+        v-if="settingsUnavailable"
+        type="error"
+        class="ma-4"
+        role="alert"
+        :title="$t('startup.unavailableTitle')"
+        :text="$t('startup.unavailableText')"
+      >
+        <template #append>
+          <v-btn
+            variant="flat"
+            color="error"
+            prepend-icon="mdi-refresh"
+            @click="loadSettingsAtStartup"
+          >
+            {{ $t('startup.retry') }}
+          </v-btn>
+        </template>
+      </v-alert>
       <router-view />
       <v-footer>
         <v-row
@@ -74,6 +93,8 @@ watch(locale, (newLocale) => {
 }, { immediate: true });
 
 const overlay = ref(false);
+// the settings could not be loaded (backend down, slow or timed out)
+const settingsUnavailable = ref(false);
 const links = [
   {
     url: "https://skdv.in/datenschutzerklaerung/",
@@ -85,28 +106,30 @@ const links = [
   },
 ];
 
-const loadCommonSettings = async () => {
-  await settingsStore.getCommonSettings(locale.value);
-};
-
-onMounted(async () => {
+async function loadSettingsAtStartup() {
   overlay.value = true;
   try {
     // The route's /:lang guard sets the locale during the initial navigation,
     // which finishes after mount: wait for it so /en/... loads English data.
     await router.isReady();
-    await loadCommonSettings();
+    const result = await settingsStore.getCommonSettings(locale.value);
+    settingsUnavailable.value = !result?.success;
     if (settingsStore.commonSettings?.dropzone?.name) {
       document.title = settingsStore.commonSettings.dropzone.name;
     }
   } catch (error) {
+    settingsUnavailable.value = true;
     Sentry.captureException(error);
   } finally {
-    // Never leave the app blocked behind the overlay, even if the settings
-    // request fails: the booking form still works without them.
+    // Never leave the app blocked behind the overlay: the request has a
+    // timeout, and on failure the alert above offers a retry.
     overlay.value = false;
   }
-});
+}
+
+onMounted(loadSettingsAtStartup);
+
+defineExpose({ overlay, settingsUnavailable, loadSettingsAtStartup });
 </script>
 
 <style>

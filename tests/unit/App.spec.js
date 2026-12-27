@@ -64,4 +64,37 @@ describe('App.vue', () => {
     expect(spinner.attributes('aria-label')).toBe('loading')
     expect(spinner.attributes('role')).toBe('status')
   })
+
+  describe('when the settings cannot be loaded', () => {
+    const findAlert = (wrapper) => wrapper.findComponent({ name: 'VAlert' })
+
+    it('shows no alert when loading works', async () => {
+      const wrapper = await mountComponent(App)
+      await flushPromises()
+      expect(wrapper.vm.settingsUnavailable).toBe(false)
+      expect(findAlert(wrapper).exists()).toBe(false)
+    })
+
+    it('says so and offers a retry when the backend fails or times out', async () => {
+      settingsService.getCommonSettings.mockResolvedValueOnce({ success: false, message: 'timeout of 15000ms exceeded' })
+      const wrapper = await mountComponent(App)
+      await flushPromises()
+      expect(wrapper.vm.overlay).toBe(false)
+      expect(wrapper.vm.settingsUnavailable).toBe(true)
+      expect(findAlert(wrapper).props()).toMatchObject({ type: 'error', title: 'startup.unavailableTitle' })
+      expect(findAlert(wrapper).attributes('role')).toBe('alert')
+    })
+
+    it('a retry loads again and hides the alert on success', async () => {
+      settingsService.getCommonSettings.mockResolvedValueOnce({ success: false, message: 'down' })
+      const wrapper = await mountComponent(App)
+      await flushPromises()
+      expect(wrapper.vm.settingsUnavailable).toBe(true)
+      await wrapper.vm.loadSettingsAtStartup()
+      await flushPromises()
+      expect(settingsService.getCommonSettings).toHaveBeenCalledTimes(2)
+      expect(wrapper.vm.settingsUnavailable).toBe(false)
+      expect(findAlert(wrapper).exists()).toBe(false)
+    })
+  })
 })
