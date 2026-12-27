@@ -103,3 +103,21 @@ test.describe("appointments list view", () => {
     expect(api.calls("PATCH", /^\/appointment\/\d+$/).map((c) => c.body)).toEqual([{ state: "DONE" }]);
   });
 });
+
+test.describe("info dialog", () => {
+  test("explains an option, links the price list and closes", async ({ page, api }) => {
+    await page.goto("/de/home");
+    const topic = t("handcam.handcam");
+    await page.getByRole("button", { name: t("a11y.moreInfo", { topic }) }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: topic })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: t("pricelist.open") })).toHaveAttribute("target", "_blank");
+
+    await dialog.getByRole("button", { name: t("a11y.close") }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole("button", { name: t("a11y.moreInfo", { topic }) }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+});
