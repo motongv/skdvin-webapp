@@ -44,6 +44,9 @@ test.describe("installable app", () => {
     }
     const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
     expect((await request.get(apple)).ok()).toBe(true);
+    const favicon = await request.get(await page.locator('link[rel="icon"]').getAttribute("href"));
+    expect(favicon.ok()).toBe(true);
+    expect((await favicon.body()).length).toBeGreaterThan(0);
   });
 });
 
