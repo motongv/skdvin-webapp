@@ -135,11 +135,45 @@ export default createVuetify({
           surface: "#ffffff",
           "on-surface": "#1f1f1f",
           "on-background": "#1f1f1f",
+          // app bar: brand red in light mode, a dark surface in dark mode
+          "app-bar": "#c62828",
         },
         variables: {
           // Field labels render at high-emphasis alpha (0.87) x this opacity
           // on the filled-field grey (#f7f7f7). Vuetify's default 0.6 gives
           // 4.4:1 there (fails AA); 0.8 gives ~5.8:1.
+          "medium-emphasis-opacity": 0.8,
+        },
+      },
+      dark: {
+        dark: true,
+        // Light tints on dark surfaces: each passes AA as text on surface and
+        // background and carries dark text (buttons, chips) at >= 4.5:1.
+        colors: {
+          primary: "#f28b82",
+          "primary-darken-1": "#ee675c",
+          secondary: "#b0bec5",
+          accent: "#9fa8da",
+          error: "#f2b8b5",
+          warning: "#ffb74d",
+          info: "#81d4fa",
+          success: "#81c995",
+          background: "#121212",
+          surface: "#1e1e1e",
+          "on-surface": "#e6e6e6",
+          "on-background": "#e6e6e6",
+          "app-bar": "#2a2a2a",
+          // dark text on the light tints (buttons, snackbars, selected states)
+          "on-primary": "#1f1f1f",
+          "on-primary-darken-1": "#1f1f1f",
+          "on-secondary": "#1f1f1f",
+          "on-accent": "#1f1f1f",
+          "on-error": "#1f1f1f",
+          "on-warning": "#1f1f1f",
+          "on-info": "#1f1f1f",
+          "on-success": "#1f1f1f",
+        },
+        variables: {
           "medium-emphasis-opacity": 0.8,
         },
       },
@@ -153,7 +187,7 @@ export default createVuetify({
       elevation: 2,
     },
     VAppBar: {
-      color: "primary",
+      color: "app-bar",
     },
     VAlert: {
       variant: "tonal",

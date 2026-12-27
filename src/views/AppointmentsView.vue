@@ -6,7 +6,35 @@
       skeleton="heading, card, card"
     />
     <div v-if="!loading && authorized">
-      <PageHeader :title="$t('appointment.appointments')" />
+      <PageHeader :title="$t('appointment.appointments')">
+        <template #actions>
+          <v-btn-toggle
+            v-model="viewMode"
+            :aria-label="$t('appointmentsView.label')"
+            role="group"
+            density="compact"
+            variant="outlined"
+            color="primary"
+            divided
+            mandatory
+          >
+            <v-btn
+              value="cards"
+              prepend-icon="mdi-view-grid-outline"
+              :aria-pressed="viewMode === 'cards' ? 'true' : 'false'"
+            >
+              {{ $t("appointmentsView.cards") }}
+            </v-btn>
+            <v-btn
+              value="list"
+              prepend-icon="mdi-view-list-outline"
+              :aria-pressed="viewMode === 'list' ? 'true' : 'false'"
+            >
+              {{ $t("appointmentsView.list") }}
+            </v-btn>
+          </v-btn-toggle>
+        </template>
+      </PageHeader>
       <v-row>
         <v-col
           :cols="12"
@@ -63,8 +91,17 @@
       >
         {{ $t("appointmentsEmpty") }}
       </v-alert>
+      <v-card
+        v-if="viewMode === 'list' && getBookedTimes.length > 0"
+        class="mt-4"
+      >
+        <AppointmentTable
+          :appointments="appointmentsStore.appointments"
+          :pic-and-vid-enabled="!!settingsStore.commonSettings?.picAndVidEnabled"
+        />
+      </v-card>
       <section
-        v-for="time in getBookedTimes"
+        v-for="time in viewMode === 'cards' ? getBookedTimes : []"
         :key="time"
         class="pt-4"
         :aria-labelledby="`time-${time}`"
@@ -106,11 +143,13 @@
 <script setup>
 import PageHeader from "@/components/PageHeader.vue";
 import LoadingState from "@/components/LoadingState.vue";
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import AppointmentOverview from "../components/AppointmentOverview.vue";
+import AppointmentTable from "../components/appointments/AppointmentTable.vue";
+import { useSettingsStore } from "@/stores/settings";
 import AvailableTandemmasterPanel from "../components/AvailableTandemmasterPanel.vue";
 import AvailableVideoflyerPanel from "../components/AvailableVideoflyerPanel.vue";
 import JumpdayAppointmentStatsPanel from "../components/appointments/JumpdayAppointmentStatsPanel.vue";
@@ -126,6 +165,25 @@ const auth = useAuth0();
 
 const jumpdayStore = useJumpdayStore();
 const appointmentsStore = useAppointmentsStore();
+const settingsStore = useSettingsStore();
+
+// cards (default) or the compact list for busy days; remembered per browser
+const VIEW_KEY = "skdvin-appointments-view";
+const viewMode = ref(readViewMode());
+function readViewMode() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "cards";
+  } catch {
+    return "cards";
+  }
+}
+watch(viewMode, (mode) => {
+  try {
+    localStorage.setItem(VIEW_KEY, mode);
+  } catch {
+    // not remembered
+  }
+});
 
 const loading = ref(true);
 const authorized = ref(false);

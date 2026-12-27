@@ -172,6 +172,12 @@
       />
       <v-app-bar-title>{{ dropzoneName }}</v-app-bar-title>
       <v-spacer />
+      <v-btn
+        :icon="themePreference.isDark() ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+        :aria-label="$t('a11y.darkMode')"
+        :aria-pressed="String(themePreference.isDark())"
+        @click="themePreference.toggle()"
+      />
       <LocaleChanger />
     </v-app-bar>
   </div>
@@ -184,10 +190,12 @@ import { useAuth0 } from '@auth0/auth0-vue';
 import { useSettingsStore } from "@/stores/settings";
 import { roleUtil } from "../shared/roles";
 import LocaleChanger from "../components/LocaleChanger.vue";
+import { useThemePreference } from "@/composables/useThemePreference";
 
 const { locale } = useI18n();
 const auth = useAuth0();
 const settingsStore = useSettingsStore();
+const themePreference = useThemePreference();
 
 const drawer = ref(true);
 

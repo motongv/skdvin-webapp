@@ -25,7 +25,7 @@
       <template #top>
         <v-toolbar
           flat
-          color="white"
+          color="surface"
         >
           <v-toolbar-title>
             {{

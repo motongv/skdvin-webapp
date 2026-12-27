@@ -74,58 +74,12 @@ describe('AppointmentOverview.vue', () => {
     expect(wrapper.find('button[role="link"]').exists()).toBe(false)
   })
 
-  it.each([
-    ['UNCONFIRMED', 'warning', 'mdi-email-alert-outline'],
-    ['CONFIRMED', 'info', 'mdi-check'],
-    ['ACTIVE', 'success', 'mdi-parachute'],
-    ['DONE', 'secondary', 'mdi-check-all'],
-  ])('shows the %s state as text, not by colour only', async (state, color, icon) => {
+  it('shows the state chip and the state toggle for its appointment', async () => {
     const AppointmentOverview = await getComponent()
-    const wrapper = await mountComponent(AppointmentOverview, {
-      props: { appointment: createMockAppointment({ state }) },
-    })
-    const chip = wrapper.findComponent({ name: 'VChip' })
-    expect(chip.text()).toBe(`appointmentState.${state}`)
-    expect(chip.props()).toMatchObject({ color, prependIcon: icon })
-    expect(wrapper.classes()).toContain(`appointment-card--${state.toLowerCase()}`)
-  })
-
-  it('the state toggle reflects the current state', async () => {
-    const AppointmentOverview = await getComponent()
-    const wrapper = await mountComponent(AppointmentOverview, {
-      props: { appointment: createMockAppointment({ state: 'ACTIVE' }) },
-    })
-    const toggle = wrapper.findComponent({ name: 'VBtnToggle' })
-    expect(toggle.props('modelValue')).toBe('ACTIVE')
-    const pressed = wrapper.findAllComponents({ name: 'VBtn' }).map((b) => [b.props('value'), b.attributes('aria-pressed')])
-    expect(pressed).toEqual([['CONFIRMED', 'false'], ['ACTIVE', 'true'], ['DONE', 'false']])
-  })
-
-  it('a failed state change shows an error', async () => {
-    const { appointmentService } = await import('@/shared/appointment-service')
-    appointmentService.updateAppointmentState.mockResolvedValueOnce(new Error('nope'))
-    const { useNotify } = await import('@/composables/useNotify')
-    const AppointmentOverview = await getComponent()
-    const appointment = createMockAppointment({ appointmentId: 7, state: 'CONFIRMED' })
-    const wrapper = await mountComponent(AppointmentOverview, {
-      props: { appointment },
-      auth: mockAdmin(),
-      stores: { appointments: createMockAppointmentsStore({ appointments: [appointment] }) },
-    })
-    await wrapper.vm.changeAppointmentState('ACTIVE')
-    expect(useNotify().state).toMatchObject({ show: true, color: 'error', text: 'appointmentState.changeError' })
-    useNotify().close()
-  })
-
-  it('does nothing when the current state is chosen again', async () => {
-    const { appointmentService } = await import('@/shared/appointment-service')
-    appointmentService.updateAppointmentState.mockClear()
-    const AppointmentOverview = await getComponent()
-    const wrapper = await mountComponent(AppointmentOverview, {
-      props: { appointment: createMockAppointment({ state: 'DONE' }) },
-      auth: mockAdmin(),
-    })
-    await wrapper.vm.changeAppointmentState('DONE')
-    expect(appointmentService.updateAppointmentState).not.toHaveBeenCalled()
+    const appointment = createMockAppointment({ state: 'ACTIVE' })
+    const wrapper = await mountComponent(AppointmentOverview, { props: { appointment } })
+    expect(wrapper.findComponent({ name: 'AppointmentStateChip' }).props('state')).toBe('ACTIVE')
+    expect(wrapper.findComponent({ name: 'AppointmentStateToggle' }).props('appointment')).toEqual(appointment)
+    expect(wrapper.classes()).toContain('appointment-card--active')
   })
 })

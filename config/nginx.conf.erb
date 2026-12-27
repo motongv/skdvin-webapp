@@ -30,6 +30,11 @@ http {
 	# Remote IP, request path, HTTP status, & timestamp are all logged by Heroku Router, so not useful to include here.
 
 	include mime.types;
+	# Not in older mime.types files: the hero image (AVIF) and the PWA manifest.
+	types {
+		image/avif avif;
+		application/manifest+json webmanifest;
+	}
 	default_type application/octet-stream;
 	sendfile on;
 

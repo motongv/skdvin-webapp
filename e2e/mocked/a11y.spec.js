@@ -38,9 +38,11 @@ async function expectAccessible(page, screen, viewport) {
 for (const viewport of [
   { name: "desktop", size: { width: 1280, height: 800 } },
   { name: "mobile", size: { width: 375, height: 812 } },
+  // the app follows the system setting, so this runs every screen in the dark theme
+  { name: "dark", size: { width: 1280, height: 800 }, colorScheme: "dark" },
 ]) {
   test.describe(`accessibility (${viewport.name})`, () => {
-    test.use({ viewport: viewport.size });
+    test.use({ viewport: viewport.size, colorScheme: viewport.colorScheme ?? "light" });
 
     test("customer booking flow", async ({ page, api }) => {
       // axe on six screens: can pass 30 s when the whole suite runs in parallel
