@@ -171,6 +171,11 @@
   "lastName": "Last name",
   "lastTime": "Last Time",
   "loading": "Loading …",
+  "startup": {
+    "unavailableTitle": "Not available right now",
+    "unavailableText": "Booking can't be loaded at the moment. Please try again in a moment.",
+    "retry": "Try again"
+  },
   "login": "Log in",
   "logout": "Log out",
   "minors": "Minors",
@@ -430,10 +435,5 @@
   "undo": "Undo",
   "slotRemoved": "Slot {time} removed. Save with “Update”.",
   "appointmentsEmpty": "There are no appointments on this day.",
-  "noJumpday": "There is no jumping on this day.",
-  "startup": {
-    "unavailableTitle": "Not available right now",
-    "unavailableText": "Booking can't be loaded at the moment. Please try again in a moment.",
-    "retry": "Try again"
-  }
+  "noJumpday": "There is no jumping on this day."
 }

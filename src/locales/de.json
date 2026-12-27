@@ -171,6 +171,11 @@
   "lastName": "Nachname",
   "lastTime": "Letzte Zeit",
   "loading": "Wird geladen …",
+  "startup": {
+    "unavailableTitle": "Gerade nicht erreichbar",
+    "unavailableText": "Die Buchung kann im Moment nicht geladen werden. Bitte versuche es gleich noch einmal.",
+    "retry": "Erneut versuchen"
+  },
   "login": "Log in",
   "logout": "Log out",
   "minors": "Minderjährige",
@@ -430,10 +435,5 @@
   "undo": "Rückgängig",
   "slotRemoved": "Slot {time} entfernt. Mit „Aktualisieren“ speichern.",
   "appointmentsEmpty": "Für diesen Tag gibt es keine Termine.",
-  "noJumpday": "An diesem Tag ist kein Sprungbetrieb.",
-  "startup": {
-    "unavailableTitle": "Gerade nicht erreichbar",
-    "unavailableText": "Die Buchung kann im Moment nicht geladen werden. Bitte versuche es gleich noch einmal.",
-    "retry": "Erneut versuchen"
-  }
+  "noJumpday": "An diesem Tag ist kein Sprungbetrieb."
 }
