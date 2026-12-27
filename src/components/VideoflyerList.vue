@@ -24,7 +24,7 @@
       </template><template #top>
         <v-toolbar
           flat
-          color="white"
+          color="surface"
         >
           <v-toolbar-title>{{ $t("videoflyer.videoflyer") }}</v-toolbar-title>
           <v-divider

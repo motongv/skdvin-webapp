@@ -9,7 +9,8 @@
     "mainNav": "Hauptnavigation",
     "moreInfo": "Mehr Informationen: {topic}",
     "openMenu": "Menü öffnen",
-    "removeJumper": "Springer*in {num} entfernen"
+    "removeJumper": "Springer*in {num} entfernen",
+    "darkMode": "Dunkles Design"
   },
   "aboutUs": "Über uns",
   "accessdenied": "Ups! Zugriff verweigert :-(",
@@ -430,5 +431,12 @@
   "undo": "Rückgängig",
   "slotRemoved": "Slot {time} entfernt. Mit „Aktualisieren“ speichern.",
   "appointmentsEmpty": "Für diesen Tag gibt es keine Termine.",
-  "noJumpday": "An diesem Tag ist kein Sprungbetrieb."
+  "noJumpday": "An diesem Tag ist kein Sprungbetrieb.",
+  "appointmentsView": {
+    "label": "Ansicht",
+    "cards": "Karten",
+    "list": "Liste",
+    "state": "Status",
+    "changeState": "Status ändern"
+  }
 }

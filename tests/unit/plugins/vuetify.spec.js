@@ -47,4 +47,30 @@ describe('vuetify theme', () => {
       .join('')
     expect(contrast(`#${blend}`, '#f7f7f7')).toBeGreaterThanOrEqual(4.5)
   })
+
+  describe('dark theme', () => {
+    const dark = vuetify.theme.themes.value.dark.colors
+
+    // In dark mode these are text/icons on dark surfaces and carry dark text
+    // (Vuetify picks dark on-colors for light tints).
+    it.each(['primary', 'secondary', 'accent', 'error', 'warning', 'info', 'success'])(
+      '%s passes AA on surface and background, and with dark text',
+      (name) => {
+        expect(contrast(dark[name], dark.surface)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(dark[name], dark.background)).toBeGreaterThanOrEqual(4.5)
+        expect(dark[`on-${name}`], `on-${name} must be set (dark text)`).toBe('#1f1f1f')
+        expect(contrast(dark[name], dark[`on-${name}`])).toBeGreaterThanOrEqual(4.5)
+      }
+    )
+
+    it('body text is high contrast', () => {
+      expect(contrast(dark['on-surface'], dark.surface)).toBeGreaterThanOrEqual(7)
+      expect(contrast(dark['on-background'], dark.background)).toBeGreaterThanOrEqual(7)
+    })
+
+    it('the app bar keeps the white title readable in both themes', () => {
+      expect(contrast(colors['app-bar'], '#ffffff')).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(dark['app-bar'], '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    })
+  })
 })

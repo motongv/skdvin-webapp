@@ -9,7 +9,8 @@
     "mainNav": "Main navigation",
     "moreInfo": "More information: {topic}",
     "openMenu": "Open menu",
-    "removeJumper": "Remove jumper {num}"
+    "removeJumper": "Remove jumper {num}",
+    "darkMode": "Dark mode"
   },
   "aboutUs": "About Us",
   "accessdenied": "Oh! Access denied :-(",
@@ -430,5 +431,12 @@
   "undo": "Undo",
   "slotRemoved": "Slot {time} removed. Save with “Update”.",
   "appointmentsEmpty": "There are no appointments on this day.",
-  "noJumpday": "There is no jumping on this day."
+  "noJumpday": "There is no jumping on this day.",
+  "appointmentsView": {
+    "label": "View",
+    "cards": "Cards",
+    "list": "List",
+    "state": "Status",
+    "changeState": "Change status"
+  }
 }

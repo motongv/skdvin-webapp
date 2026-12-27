@@ -55,11 +55,13 @@ import { useRouter } from 'vue-router';
 import * as Sentry from "@sentry/vue";
 import NavBar from "@/components/NavBar.vue";
 import AppSnackbar from "@/components/AppSnackbar.vue";
+import { useThemePreference } from "@/composables/useThemePreference";
 import { useSettingsStore } from "@/stores/settings";
 import { useAppointmentsStore } from "@/stores/appointments";
 
 const { locale } = useI18n();
 const { current: vuetifyLocale } = useLocale();
+useThemePreference();
 const router = useRouter();
 const settingsStore = useSettingsStore();
 const appointmentsStore = useAppointmentsStore();

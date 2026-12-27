@@ -1,7 +1,7 @@
 <template>
   <section
     class="welcome-hero"
-    :style="{ backgroundImage: `url(${backgroundImage})` }"
+    :style="heroImages"
     aria-labelledby="welcome-title"
   >
     <v-container class="welcome-hero__content">
@@ -44,7 +44,12 @@
 <script setup>
 import { computed } from "vue";
 import { useSettingsStore } from "@/stores/settings";
-import backgroundImage from "../assets/tandem-background.jpeg";
+import avif1920 from "../assets/tandem-background-1920.avif";
+import webp1920 from "../assets/tandem-background-1920.webp";
+import jpeg1920 from "../assets/tandem-background-1920.jpeg";
+import avif960 from "../assets/tandem-background-960.avif";
+import webp960 from "../assets/tandem-background-960.webp";
+import jpeg960 from "../assets/tandem-background-960.jpeg";
 
 const settingsStore = useSettingsStore();
 
@@ -55,17 +60,34 @@ const dropzone = computed(() => ({
   ...settingsStore.commonSettings?.dropzone,
 }));
 
+// The CSS picks AVIF, then WebP, then JPEG (image-set), and the 960 px
+// variants on narrow screens: 16 kB instead of 200 kB on a phone.
+const heroImages = {
+  "--hero-avif-lg": `url(${avif1920})`,
+  "--hero-webp-lg": `url(${webp1920})`,
+  "--hero-jpeg-lg": `url(${jpeg1920})`,
+  "--hero-avif-sm": `url(${avif960})`,
+  "--hero-webp-sm": `url(${webp960})`,
+  "--hero-jpeg-sm": `url(${jpeg960})`,
+};
+
 // "0170 456789" -> "0170456789"; keeps a leading + for international numbers
 function telHref(number) {
   return String(number ?? "").replace(/[^\d+]/g, "");
 }
 
-defineExpose({ telHref });
+defineExpose({ telHref, heroImages });
 </script>
 
 <style scoped>
 .welcome-hero {
   position: relative;
+  background-image: var(--hero-jpeg-lg);
+  background-image: image-set(
+    var(--hero-avif-lg) type("image/avif"),
+    var(--hero-webp-lg) type("image/webp"),
+    var(--hero-jpeg-lg) type("image/jpeg")
+  );
   background-size: cover;
   background-position: center 30%;
   color: #fff;
@@ -88,6 +110,17 @@ defineExpose({ telHref });
 .welcome-hero a {
   color: #fff !important;
   text-decoration: underline;
+}
+
+@media (max-width: 959px) {
+  .welcome-hero {
+    background-image: var(--hero-jpeg-sm);
+    background-image: image-set(
+      var(--hero-avif-sm) type("image/avif"),
+      var(--hero-webp-sm) type("image/webp"),
+      var(--hero-jpeg-sm) type("image/jpeg")
+    );
+  }
 }
 
 @media (max-width: 599px) {
