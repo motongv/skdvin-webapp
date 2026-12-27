@@ -217,6 +217,13 @@
     "age": "Minimum age 14 – minors need the signature of both parents or guardians",
     "time": "Plan at least 2–3 hours on the day of the jump"
   },
+  "assurance": {
+    "title": "Good to know",
+    "cancel": "Cancelling or rebooking is free – preferably by email to {email}.",
+    "cancelNoEmail": "Cancelling or rebooking is free – preferably by email.",
+    "weather": "If the weather is bad, we'll arrange a new date with you.",
+    "payment": "You can pay on site by cash or card – or with a voucher from our shop."
+  },
   "research": {
     "research": "Research"
   },

@@ -217,6 +217,13 @@
     "age": "Mindestalter 14 Jahre – Minderjährige brauchen die Unterschrift beider Erziehungsberechtigten",
     "time": "Plane am Sprungtag mindestens 2–3 Stunden ein"
   },
+  "assurance": {
+    "title": "Gut zu wissen",
+    "cancel": "Stornieren oder Umbuchen ist kostenlos – am besten per E-Mail an {email}.",
+    "cancelNoEmail": "Stornieren oder Umbuchen ist kostenlos – am besten per E-Mail.",
+    "weather": "Bei schlechtem Wetter vereinbaren wir mit dir einen neuen Termin.",
+    "payment": "Bezahlen kannst du vor Ort bar oder mit Karte – oder mit einem Gutschein aus unserem Shop."
+  },
   "research": {
     "research": "Recherche"
   },

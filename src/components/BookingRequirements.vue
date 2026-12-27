@@ -26,11 +26,15 @@
           <span>{{ $t(`requirements.${item.key}`) }}</span>
         </li>
       </ul>
+      <v-divider class="my-3" />
+      <BookingAssurances heading-tag="h4" />
     </v-card-text>
   </v-card>
 </template>
 
 <script setup>
+import BookingAssurances from "./BookingAssurances.vue";
+
 // Limits from the jump regulations (jumpregulations.text), shown before the
 // customer picks a date so nobody finds out at the last step.
 const items = [

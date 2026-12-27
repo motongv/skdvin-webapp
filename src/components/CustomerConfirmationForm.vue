@@ -67,6 +67,7 @@
         >
           {{ $t("booking.emailHint") }}
         </v-alert>
+        <BookingAssurances class="mt-4" />
       </template>
       <v-alert
         v-if="errorMessage !== null"
@@ -112,6 +113,7 @@ import { useRouter } from "vue-router";
 import { useAuth0 } from "@auth0/auth0-vue";
 import { useAppointmentsStore } from "@/stores/appointments";
 import AppointmentDetailsPanel from "./AppointmentDetailsPanel.vue";
+import BookingAssurances from "./BookingAssurances.vue";
 import { roleUtil } from "../shared/roles";
 import { useSettingsStore } from "@/stores/settings";
 

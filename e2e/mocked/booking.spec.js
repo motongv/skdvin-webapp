@@ -232,6 +232,24 @@ test.describe("booking stepper", () => {
     for (const key of ["height", "weight", "age", "time"]) await expect(box).toContainText(t(`requirements.${key}`));
   });
 
+  test("states cancellation, weather and payment before and at booking", async ({ page, api }) => {
+    const expectAssurances = async (scope) => {
+      const section = scope.locator(".booking-assurances");
+      await expect(section.getByRole("heading", { name: t("assurance.title") })).toBeVisible();
+      await expect(section.getByRole("link", { name: "info@e2e.example" })).toHaveAttribute("href", "mailto:info@e2e.example");
+      for (const key of ["weather", "payment"]) await expect(section).toContainText(t(`assurance.${key}`));
+    };
+    await booking.goto();
+    await expectAssurances(booking.searchForm);
+
+    await booking.search();
+    await booking.pickSlot("10:00");
+    await booking.fillCustomer();
+    await booking.fillJumper(1);
+    await booking.continue();
+    await expectAssurances(booking.confirmationForm);
+  });
+
   test("moves focus to each step's heading", async ({ page, api }) => {
     await booking.goto();
     await booking.search();
