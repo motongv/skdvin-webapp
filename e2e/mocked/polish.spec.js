@@ -100,7 +100,8 @@ test.describe("appointments list view", () => {
     const row = page.getByRole("table").locator("tbody tr").first();
     await row.getByRole("button", { name: t("appointmentState.DONE"), exact: true }).click();
     await expect(row.locator(".v-chip")).toHaveText(t("appointmentState.DONE"));
-    expect(api.calls("PATCH", /^\/appointment\/\d+$/).map((c) => c.body)).toEqual([{ state: "DONE" }]);
+    // Poll: the chip updates optimistically, before the PATCH reaches the mock
+    await expect.poll(() => api.calls("PATCH", /^\/appointment\/\d+$/).map((c) => c.body)).toEqual([{ state: "DONE" }]);
   });
 });
 

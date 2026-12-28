@@ -15,7 +15,8 @@ test.describe("customer booking", () => {
     await booking.choose({ tandem: 1, picOrVid: 1 });
     await booking.search();
 
-    expect(api.calls("GET", "/appointment/slots")[0].query).toEqual({
+    // Poll: the request is recorded a moment after the click
+    await expect.poll(() => api.calls("GET", "/appointment/slots")[0]?.query).toEqual({
       tandem: "1", picOrVid: "1", picAndVid: "0", handcam: "0",
     });
 
