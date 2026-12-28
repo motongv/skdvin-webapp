@@ -14,7 +14,7 @@ test.describe("admin: jumpdays", () => {
   test("calendar marks jumpdays and today's slots are shown", async ({ page, api }) => {
     await page.goto("/de/jumpdays");
     await expect(page.getByRole("heading", { name: t("jumpday.jumpdays") })).toBeVisible();
-    expect(api.calls("GET", "/jumpday")[0].query).toEqual({ month: adminJumpday().toFormat("yyyy-MM") });
+    await expect.poll(() => api.calls("GET", "/jumpday")[0]?.query).toEqual({ month: adminJumpday().toFormat("yyyy-MM") });
 
     await expect(calendarDay(page, isoDate(adminJumpday())).locator(".v-date-picker-month__events")).toHaveCount(1);
     await expect(calendarDay(page, isoDate(freeDayInCurrentMonth())).locator(".v-date-picker-month__events")).toHaveCount(0);

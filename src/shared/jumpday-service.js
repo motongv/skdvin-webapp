@@ -1,4 +1,4 @@
-import * as axios from "axios";
+import axios from "axios";
 import { responseHandler } from "./response-handler";
 
 const apiPath = import.meta.env.VITE_API;
@@ -13,7 +13,7 @@ const getJumpdays = async function (yearMonth, token) {
     });
     return parseList(response);
   } catch (error) {
-    if (error.response.status === 403) {
+    if (error.response?.status === 403) {
       return error.response.status;
     }
     return [];

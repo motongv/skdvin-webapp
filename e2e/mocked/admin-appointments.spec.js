@@ -54,7 +54,8 @@ test.describe("admin: appointments", () => {
     await expect(card(page, erika).locator(".v-chip")).toHaveText(t("appointmentState.ACTIVE"));
     await stateButton(page, erika, "DONE").click();
     await expect(card(page, erika).locator(".v-chip")).toHaveText(t("appointmentState.DONE"));
-    expect(api.calls("PATCH", `/appointment/${erika.appointmentId}`).map((c) => c.body)).toEqual([
+    // Poll: the chip updates optimistically, before the PATCH reaches the mock
+    await expect.poll(() => api.calls("PATCH", `/appointment/${erika.appointmentId}`).map((c) => c.body)).toEqual([
       { state: "ACTIVE" },
       { state: "DONE" },
     ]);

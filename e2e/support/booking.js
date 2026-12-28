@@ -101,6 +101,8 @@ export class BookingPage {
   }
 
   async acceptTermsAndBook() {
+    // Wait for the step transition to finish: a check() during it can be lost
+    await expect(this.confirmationForm.getByRole("button", { name: this.t("book"), exact: true })).toBeVisible();
     await this.confirmationForm.getByLabel(this.t("jumpregulations.accept")).check();
     // the privacy label is split around a link, so address it by position
     await this.confirmationForm.getByRole("checkbox").nth(1).check();
