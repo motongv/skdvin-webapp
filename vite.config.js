@@ -41,21 +41,25 @@ export default defineConfig(({ mode }) => ({
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false'
   },
   build: {
-    commonjsOptions: {
-      include: [/node_modules/]
-    },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        // Split large, rarely changing libraries into their own cacheable chunks
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return
-          if (id.includes('/vuetify/')) return 'vuetify'
-          if (id.includes('/@sentry')) return 'sentry'
-          if (/\/(@vue|vue|vue-router|vue-i18n|@intlify|pinia)\//.test(id)) return 'vue'
-          return 'vendor'
-        }
-      }
-    }
+        // Split large, rarely changing libraries into their own cacheable chunks.
+        // A group also pulls in the dependencies of its modules: `vue` has the
+        // highest priority so Vue's core is not dragged into `vuetify` or `vendor`.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vue',
+              test: /[\\/]node_modules[\\/](@vue|vue|vue-router|vue-i18n|@intlify|pinia)[\\/]/,
+              priority: 40,
+            },
+            { name: 'vuetify', test: /[\\/]node_modules[\\/]vuetify[\\/]/, priority: 30 },
+            { name: 'sentry', test: /[\\/]node_modules[\\/]@sentry/, priority: 20 },
+            { name: 'vendor', test: /[\\/]node_modules[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
   },
   optimizeDeps: {
     // In test mode: exclude vue (prevent duplicate instances between Vite ESM and
