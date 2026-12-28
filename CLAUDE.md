@@ -38,7 +38,7 @@ npx vitest run path/to/test.spec.js
 - **Dates**: Luxon for date/time handling
 - **Monitoring**: Sentry for error tracking (production only)
 - **Testing**: Vitest with Vue Test Utils
-- **Runtime**: Node 24 (`.nvmrc`, `engines`), Vite 6, Vitest 3
+- **Runtime**: Node 24 (`.nvmrc`, `engines`), Vite 8 (Rolldown), Vitest 5
 
 ### Directory Structure
 
