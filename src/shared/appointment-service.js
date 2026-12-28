@@ -1,4 +1,4 @@
-import * as axios from "axios";
+import axios from "axios";
 import { DateTime } from "luxon";
 import { responseHandler } from "./response-handler";
 
@@ -30,7 +30,8 @@ const verifyAppointment = async function (id, token, locale) {
     }
     return "";
   } catch (error) {
-    return error.response.data.message;
+    // No response (network error): null still counts as "not verified" in the view
+    return error.response?.data?.message ?? null;
   }
 };
 
@@ -75,7 +76,7 @@ const getAppointments = async function (date, token) {
     });
     return parseList(response);
   } catch (error) {
-    if (error.response.status === 403) {
+    if (error.response?.status === 403) {
       return error.response.status;
     }
     return [];

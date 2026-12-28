@@ -1,4 +1,4 @@
-import * as axios from "axios";
+import axios from "axios";
 import { responseHandler } from "./response-handler";
 
 const apiPath = import.meta.env.VITE_API;
