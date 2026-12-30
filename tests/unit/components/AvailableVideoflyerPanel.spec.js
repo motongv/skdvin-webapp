@@ -26,6 +26,18 @@ describe("AvailableVideoflyerPanel.vue", () => {
     expect(wrapper.html()).toContain("videoflyer.available");
   });
 
+  it("can hide the picAndVid column (read-only overview has no such flag)", async () => {
+    const wrapper = await mountComponent(AvailableVideoflyerPanel, {
+      props: {
+        videoflyers: [createMockVideoflyerAssignment()],
+        showPicAndVid: false,
+      },
+    });
+    expect(wrapper.html()).not.toContain("picAndVid.picAndVid");
+    expect(wrapper.findAll("tbody td")).toHaveLength(5);
+    expect(wrapper.text()).toContain("Anna Schmidt");
+  });
+
   it("renders videoflyer names when provided", async () => {
     const videoflyers = [createMockVideoflyerAssignment()];
     const wrapper = await mountComponent(AvailableVideoflyerPanel, {

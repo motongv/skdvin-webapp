@@ -154,6 +154,8 @@
     "delete": "Sprungtag löschen",
     "jumpdays": "Sprungtage",
     "loading": "Sprungtage werden geladen. Bitte warten...",
+    "noOperation": "Kein Sprungbetrieb",
+    "readonlyHint": "Nur zur Ansicht: Slots und eingeteilte Crew. Für Änderungen wende dich an das Büro.",
     "selectAll": "Alle Sprungtage auswählen",
     "selectNone": "Keine Sprungtage auswählen",
     "update": {

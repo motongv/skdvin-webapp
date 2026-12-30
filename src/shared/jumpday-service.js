@@ -20,6 +20,25 @@ const getJumpdays = async function (yearMonth, token) {
   }
 };
 
+// Read-only view for tandem masters and video flyers: slot counts and crew
+// names only, no appointments or contact data.
+const getJumpdayOverview = async function (yearMonth, token) {
+  try {
+    const response = await axios.get(apiPath + "/jumpday/overview", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: { month: yearMonth },
+    });
+    return parseList(response);
+  } catch (error) {
+    if (error.response?.status === 403) {
+      return error.response.status;
+    }
+    return [];
+  }
+};
+
 const addJumpday = async function (jumpday, token) {
   try {
     const response = await axios.post(
@@ -117,6 +136,7 @@ const createJumpday = (jumpday) => {
 
 export const jumpdayService = {
   getJumpdays,
+  getJumpdayOverview,
   addJumpday,
   updateJumpday,
   deleteJumpday,

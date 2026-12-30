@@ -154,6 +154,8 @@
     "delete": "Delete jumpday",
     "jumpdays": "Jumpdays",
     "loading": "Loading jumpdays. Please be patient...",
+    "noOperation": "No operations",
+    "readonlyHint": "View only: slots and assigned crew. Please contact the office for changes.",
     "selectAll": "Select all Jumpdays",
     "selectNone": "Select no Jumpdays",
     "update": {

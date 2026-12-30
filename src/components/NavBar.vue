@@ -22,7 +22,7 @@
           v-if="
             !auth.isLoading.value &&
             auth.isAuthenticated.value &&
-            isAdminOrModerator
+            canSeeJumpdays
           "
           class="text-uppercase"
         >
@@ -32,7 +32,7 @@
           v-if="
             !auth.isLoading.value &&
             auth.isAuthenticated.value &&
-            isAdminOrModerator
+            canSeeJumpdays
           "
           link
           :to="'/' + locale + '/jumpdays'"
@@ -229,6 +229,14 @@ const isAdmin = computed(() => {
 const isAdminOrModerator = computed(() => {
   return roleUtil.isAdminOrModerator(auth);
 });
+
+// Tandem masters and video flyers get a read-only jumpdays page.
+const canSeeJumpdays = computed(
+  () =>
+    isAdminOrModerator.value ||
+    roleUtil.isTandemmaster(auth) ||
+    roleUtil.isVideoflyer(auth),
+);
 
 const login = () => {
   auth.loginWithRedirect();

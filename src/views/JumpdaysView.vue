@@ -6,7 +6,10 @@
       skeleton="heading, card, card"
     />
     <div v-if="!loading && authorized">
-      <PageHeader :title="$t('jumpday.jumpdays')" />
+      <PageHeader
+        :title="$t('jumpday.jumpdays')"
+        :subtitle="readonly ? $t('jumpday.readonlyHint') : ''"
+      />
       <v-row>
         <v-col :cols="12" :lg="4" :md="4" :sm="12">
           <CalendarPicker
@@ -17,7 +20,26 @@
           />
         </v-col>
         <v-col :cols="12" :lg="8" :md="8" :sm="12">
+          <v-card v-if="readonly" class="jumpday-summary">
+            <v-card-title tag="h2" class="text-h6">
+              {{ formattedDate }}
+            </v-card-title>
+            <v-card-text>
+              <v-chip
+                :color="jumpday.jumping ? 'success' : undefined"
+                :prepend-icon="
+                  jumpday.jumping ? 'mdi-parachute' : 'mdi-close-circle-outline'
+                "
+                variant="tonal"
+              >
+                {{
+                  jumpday.jumping ? $t("operating") : $t("jumpday.noOperation")
+                }}
+              </v-chip>
+            </v-card-text>
+          </v-card>
           <EditJumpdayPanel
+            v-else
             :jumpday="jumpday"
             @handle-jumpday-changed="loadJumpday"
             @handle-dirty-jumpday="jumpday = $event"
@@ -30,7 +52,10 @@
             :tandemmasters="jumpday.tandemmaster"
           /> </v-col
         ><v-col :cols="12" :md="6" :lg="6">
-          <AvailableVideoflyerPanel :videoflyers="jumpday.videoflyer" />
+          <AvailableVideoflyerPanel
+            :videoflyers="jumpday.videoflyer"
+            :show-pic-and-vid="!readonly"
+          />
         </v-col>
       </v-row>
       <v-row>
@@ -38,6 +63,7 @@
           <v-form>
             <JumpdayTable
               :jumpday="jumpday"
+              :readonly="readonly"
               @update-jumpday="jumpday = $event"
             />
           </v-form>
@@ -57,7 +83,7 @@
 <script setup>
 import PageHeader from "@/components/PageHeader.vue";
 import LoadingState from "@/components/LoadingState.vue";
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import CalendarPicker from "../components/CalendarPicker.vue";
@@ -66,9 +92,10 @@ import EditJumpdayPanel from "../components/EditJumpdayPanel.vue";
 import AvailableTandemmasterPanel from "../components/AvailableTandemmasterPanel.vue";
 import AvailableVideoflyerPanel from "../components/AvailableVideoflyerPanel.vue";
 import { useJumpdayStore } from "@/stores/jumpday";
+import { roleUtil } from "../shared/roles";
 import { DateTime } from "luxon";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const auth = useAuth0();
 const jumpdayStore = useJumpdayStore();
 
@@ -85,12 +112,26 @@ const jumpday = ref({
   jumping: false,
 });
 
+// Tandem masters and video flyers only see the overview: slot counts and
+// crew, no appointments (customer data) and no editing.
+const readonly = computed(
+  () =>
+    !roleUtil.isAdminOrModerator(auth) &&
+    (roleUtil.isTandemmaster(auth) || roleUtil.isVideoflyer(auth)),
+);
+
+const formattedDate = computed(() =>
+  DateTime.fromISO(date.value)
+    .setLocale(locale.value)
+    .toLocaleString(DateTime.DATE_HUGE),
+);
+
 async function loadJumpdays(yearMonth) {
   message.value = t("jumpday.loading");
-  let unauthorizedMessage = await jumpdayStore.getJumpdays(
-    yearMonth,
-    await auth.getAccessTokenSilently(),
-  );
+  const token = await auth.getAccessTokenSilently();
+  let unauthorizedMessage = readonly.value
+    ? await jumpdayStore.getJumpdayOverview(yearMonth, token)
+    : await jumpdayStore.getJumpdays(yearMonth, token);
   if (unauthorizedMessage !== "") {
     message.value = t("accessdenied");
     authorized.value = false;

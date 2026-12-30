@@ -10,7 +10,7 @@
             <th scope="col">
               {{ $t("name") }}
             </th>
-            <th scope="col">
+            <th v-if="showPicAndVid" scope="col">
               {{ $t("picAndVid.picAndVid") }}
             </th>
             <th scope="col">
@@ -32,7 +32,7 @@
             <td>
               {{ videoflyer.flyer.firstName }} {{ videoflyer.flyer.lastName }}
             </td>
-            <td>
+            <td v-if="showPicAndVid">
               <v-checkbox
                 v-model="videoflyer.flyer.picAndVid"
                 disabled
@@ -71,6 +71,11 @@ defineProps({
   videoflyers: {
     type: Array,
     default: () => [],
+  },
+  // The read-only overview has no picAndVid flag for video flyers.
+  showPicAndVid: {
+    type: Boolean,
+    default: true,
   },
 });
 </script>

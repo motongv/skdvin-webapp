@@ -17,6 +17,7 @@ const KNOWN = {
   // ("Monat wählen") differs from the visible text. Not ours to fix.
   "admin-jumpdays": ["label-content-name-mismatch"],
   "admin-appointments": ["label-content-name-mismatch"],
+  "tm-jumpdays": ["label-content-name-mismatch"],
 };
 
 async function expectAccessible(page, screen, viewport) {
@@ -144,6 +145,10 @@ for (const viewport of [
       ).toBeVisible();
       await expect(page.getByText("tm@e2e.example")).toBeVisible();
       await expectAccessible(page, "tm-profile", viewport.name);
+
+      await page.goto("/de/jumpdays");
+      await expect(page.getByText(t("jumpday.readonlyHint"))).toBeVisible();
+      await expectAccessible(page, "tm-jumpdays", viewport.name);
     });
   });
 }
