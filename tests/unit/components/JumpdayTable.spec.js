@@ -26,6 +26,45 @@ const jumpingJumpday = (slots = []) => ({
 });
 
 describe("JumpdayTable.vue", () => {
+  describe("readonly (tandem masters and video flyers)", () => {
+    it("shows the totals as text instead of selects", async () => {
+      const wrapper = await mountComponent(JumpdayTable, {
+        props: { jumpday: jumpingJumpday(), readonly: true },
+      });
+      expect(wrapper.findAllComponents({ name: "VSelect" })).toHaveLength(0);
+      const rows = wrapper.findAll("tbody tr").map((r) =>
+        r
+          .findAll("td")
+          .map((td) => td.text())
+          .slice(1),
+      );
+      expect(rows).toEqual([
+        ["4", "1", "3"],
+        ["2", "0", "2"],
+        ["1", "0", "1"],
+        ["1", "0", "1"],
+      ]);
+    });
+
+    it("offers no slot deletion", async () => {
+      const wrapper = await mountComponent(JumpdayTable, {
+        props: {
+          jumpday: jumpingJumpday([defaultSlot({ tandemBooked: 0 })]),
+          readonly: true,
+        },
+      });
+      expect(wrapper.findComponent({ name: "VBtn" }).exists()).toBe(false);
+    });
+
+    it("is editable by default", async () => {
+      const wrapper = await mountComponent(JumpdayTable, {
+        props: { jumpday: jumpingJumpday() },
+        auth: mockAdmin(),
+      });
+      expect(wrapper.findAllComponents({ name: "VSelect" })).toHaveLength(4);
+    });
+  });
+
   it("renders slot cards when jumping is true", async () => {
     const wrapper = await mountComponent(JumpdayTable, {
       props: { jumpday: jumpingJumpday() },

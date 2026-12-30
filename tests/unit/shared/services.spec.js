@@ -74,6 +74,33 @@ describe("jumpdayService.getJumpdays errors", () => {
   });
 });
 
+describe("jumpdayService.getJumpdayOverview", () => {
+  it("reads the crew overview with token and month", async () => {
+    axios.get.mockResolvedValue({
+      status: 200,
+      data: { success: true, payload: [{ date: "2027-05-01" }] },
+    });
+    const result = await jumpdayService.getJumpdayOverview("2027-05", "tok");
+    expect(result).toEqual([{ date: "2027-05-01" }]);
+    expect(axios.get).toHaveBeenCalledWith("/api/jumpday/overview", {
+      headers: { Authorization: "Bearer tok" },
+      params: { month: "2027-05" },
+    });
+  });
+
+  it("returns 403 when access is denied", async () => {
+    axios.get.mockRejectedValue(httpError(403));
+    expect(await jumpdayService.getJumpdayOverview("2027-05", "tok")).toBe(403);
+  });
+
+  it("returns an empty list on a network error instead of throwing", async () => {
+    axios.get.mockRejectedValue(networkError());
+    expect(await jumpdayService.getJumpdayOverview("2027-05", "tok")).toEqual(
+      [],
+    );
+  });
+});
+
 describe("appointmentService.getAppointments errors", () => {
   it("returns 403 when access is denied", async () => {
     axios.get.mockRejectedValue(httpError(403));

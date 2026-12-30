@@ -98,6 +98,34 @@ export const jumpday = (day = adminJumpday(), overrides = {}) => ({
   ...overrides,
 });
 
+/**
+ * JumpdayOverviewDTO (GET /jumpday/overview): what tandem masters and video
+ * flyers get. Like the backend: no appointments, no crew email/tel/favorite.
+ */
+export const jumpdayOverview = (j) => ({
+  date: j.date,
+  jumping: j.jumping,
+  freeTimes: j.freeTimes,
+  slots: (j.slots || []).map(({ appointments: _a, ...slot }) => slot),
+  tandemmaster: (j.tandemmaster || []).map((a) => ({
+    ...a,
+    flyer: {
+      id: a.flyer.id,
+      firstName: a.flyer.firstName,
+      lastName: a.flyer.lastName,
+      handcam: a.flyer.handcam,
+    },
+  })),
+  videoflyer: (j.videoflyer || []).map((a) => ({
+    ...a,
+    flyer: {
+      id: a.flyer.id,
+      firstName: a.flyer.firstName,
+      lastName: a.flyer.lastName,
+    },
+  })),
+});
+
 let nextId = 100;
 
 /** AppointmentDTO */

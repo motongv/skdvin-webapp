@@ -21,6 +21,18 @@ export const useJumpdayStore = defineStore("jumpday", {
       return "";
     },
 
+    async getJumpdayOverview(yearMonth, token) {
+      const jumpdays = await jumpdayService.getJumpdayOverview(
+        yearMonth,
+        token,
+      );
+      if (typeof jumpdays === "number") {
+        return jumpdays;
+      }
+      this.jumpdays = jumpdays;
+      return "";
+    },
+
     async addJumpday(jumpday, token) {
       const result = await jumpdayService.addJumpday(jumpday, token);
       if (result.success) {

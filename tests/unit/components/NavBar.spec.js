@@ -4,6 +4,8 @@ import {
   mockUnauthenticated,
   mockAuthenticatedUser,
   mockAdmin,
+  mockTandemmaster,
+  mockVideoflyer,
   createMockSettingsStore,
 } from "../helpers";
 import NavBar from "@/components/NavBar.vue";
@@ -107,6 +109,27 @@ describe("NavBar.vue", () => {
     ];
     expect(order.every((text) => pos(text) >= 0)).toBe(true);
     expect(order.map(pos)).toEqual([...order.map(pos)].sort((a, b) => a - b));
+  });
+
+  it.each([
+    ["tandem master", mockTandemmaster],
+    ["video flyer", mockVideoflyer],
+  ])("a %s sees the jumpdays but no other staff page", async (_name, auth) => {
+    const wrapper = await mountComponent(NavBar, {
+      auth: auth(),
+      stores: { settings: settingsStore },
+    });
+    const html = wrapper.html();
+    expect(html).toContain("nav.operations");
+    expect(html).toContain("jumpday.jumpdays");
+    for (const key of [
+      "appointment.appointments",
+      "research.research",
+      "voucher.legacy-vouchers",
+      "tandemmaster.tandemmaster",
+      "videoflyer.videoflyer",
+    ])
+      expect(html).not.toContain(key);
   });
 
   it("shows no staff groups to customers", async () => {

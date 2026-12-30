@@ -25,7 +25,9 @@
                 <tr>
                   <td>{{ $t("tandem.tandems") }}</td>
                   <td>
+                    <template v-if="readonly">{{ slot.tandemTotal }}</template>
                     <v-select
+                      v-else
                       v-model="slot.tandemTotal"
                       :aria-label="`${slot.time}: ${$t('tandem.tandems')} – ${$t('slot.slots')}`"
                       :items="calculateItems(slot.tandemBooked)"
@@ -38,7 +40,11 @@
                 <tr>
                   <td>{{ $t("picOrVid.picOrVid") }}</td>
                   <td>
+                    <template v-if="readonly">{{
+                      slot.picOrVidTotal
+                    }}</template>
                     <v-select
+                      v-else
                       v-model="slot.picOrVidTotal"
                       :aria-label="`${slot.time}: ${$t('picOrVid.picOrVid')} – ${$t('slot.slots')}`"
                       :items="calculateItemsZero(slot.picOrVidBooked)"
@@ -54,7 +60,11 @@
                 <tr>
                   <td>{{ $t("picAndVid.picAndVid") }}</td>
                   <td>
+                    <template v-if="readonly">{{
+                      slot.picAndVidTotal
+                    }}</template>
                     <v-select
+                      v-else
                       v-model="slot.picAndVidTotal"
                       :aria-label="`${slot.time}: ${$t('picAndVid.picAndVid')} – ${$t('slot.slots')}`"
                       :items="calculateItemsZero(slot.picAndVidBooked)"
@@ -70,7 +80,9 @@
                 <tr>
                   <td>{{ $t("handcam.handcam") }}</td>
                   <td>
+                    <template v-if="readonly">{{ slot.handcamTotal }}</template>
                     <v-select
+                      v-else
                       v-model="slot.handcamTotal"
                       :aria-label="`${slot.time}: ${$t('handcam.handcam')} – ${$t('slot.slots')}`"
                       :items="calculateItemsZero(slot.handcamBooked)"
@@ -83,7 +95,7 @@
               </tbody>
             </template>
           </v-table>
-          <v-card-actions>
+          <v-card-actions v-if="!readonly">
             <v-spacer /><v-btn
               v-if="
                 typeof slot.tandemBooked !== 'undefined' &&
@@ -111,6 +123,11 @@ const props = defineProps({
     default: function () {
       return {};
     },
+  },
+  // Tandem masters and video flyers: show the slot totals as plain numbers.
+  readonly: {
+    type: Boolean,
+    default: false,
   },
 });
 

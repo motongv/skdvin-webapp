@@ -160,6 +160,13 @@ export class MockApi {
     }
 
     // jumpdays
+    if (method === "GET" && path === "/jumpday/overview") {
+      return ok(
+        s.jumpdays
+          .filter((j) => !query.month || j.date.startsWith(query.month))
+          .map(data.jumpdayOverview),
+      );
+    }
     if (method === "GET" && path === "/jumpday") {
       return ok(
         s.jumpdays.filter(
