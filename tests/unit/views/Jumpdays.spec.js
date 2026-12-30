@@ -114,6 +114,26 @@ describe("JumpdaysView.vue", () => {
         wrapper.findComponent({ name: "PageHeader" }).props("subtitle"),
       ).toBe("jumpday.readonlyHint");
       expect(wrapper.text()).toContain("operating");
+      expect(
+        wrapper
+          .findComponent({ name: "JumpdayAppointmentStatsPanel" })
+          .props("jumpday"),
+      ).toEqual(overviewDay);
+    });
+
+    it("shows no day statistics on a day without jumping", async () => {
+      jumpdayService.getJumpdayOverview.mockResolvedValue([]);
+      const wrapper = await mountComponent(JumpdaysView, {
+        auth: mockTandemmaster(),
+        stores: { jumpday: createMockJumpdayStore() },
+      });
+      await flushPromises();
+      expect(
+        wrapper
+          .findComponent({ name: "JumpdayAppointmentStatsPanel" })
+          .exists(),
+      ).toBe(false);
+      expect(wrapper.text()).toContain("jumpday.noOperation");
     });
 
     it("shows the access error when the backend refuses", async () => {
@@ -136,6 +156,11 @@ describe("JumpdaysView.vue", () => {
       expect(jumpdayService.getJumpdays).toHaveBeenCalled();
       expect(jumpdayService.getJumpdayOverview).not.toHaveBeenCalled();
       expect(wrapper.vm.readonly).toBe(false);
+      expect(
+        wrapper
+          .findComponent({ name: "JumpdayAppointmentStatsPanel" })
+          .exists(),
+      ).toBe(false);
       expect(wrapper.findComponent({ name: "EditJumpdayPanel" }).exists()).toBe(
         true,
       );

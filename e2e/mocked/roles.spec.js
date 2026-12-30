@@ -170,6 +170,18 @@ test.describe("read-only jumpdays for crew", () => {
         slotCard.getByRole("row", { name: t("tandem.tandems") }),
       ).toContainText(/4\s*1\s*3/);
 
+      // day statistics, summed over the slots
+      const stats = page.locator(".v-card").filter({
+        has: page.getByRole("heading", { name: t("statistics.header") }),
+      });
+      await expect(stats).toBeVisible();
+      await expect(
+        stats.getByText(t("tandems.booked")).locator("xpath=.."),
+      ).toHaveText(new RegExp(`^\\s*${t("tandems.booked")}\\s*1\\s*$`));
+      await expect(
+        stats.getByText(t("tandems.available")).locator("xpath=.."),
+      ).toHaveText(new RegExp(`^\\s*${t("tandems.available")}\\s*3\\s*$`));
+
       // nothing to change
       await expect(page.getByLabel(t("operating"))).toHaveCount(0);
       await expect(page.getByRole("combobox")).toHaveCount(0);
@@ -190,6 +202,7 @@ test.describe("read-only jumpdays for crew", () => {
     api.setJumpdays([]);
     await page.goto("/de/jumpdays");
     await expect(page.getByText(t("jumpday.noOperation"))).toBeVisible();
+    await expect(page.getByText(t("statistics.header"))).toHaveCount(0);
   });
 
   test("admins keep the full, editable page", async ({

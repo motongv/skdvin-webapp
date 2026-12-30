@@ -38,8 +38,13 @@
               </v-chip>
             </v-card-text>
           </v-card>
+          <JumpdayAppointmentStatsPanel
+            v-if="readonly && jumpday.jumping"
+            class="mt-4"
+            :jumpday="jumpday"
+          />
           <EditJumpdayPanel
-            v-else
+            v-else-if="!readonly"
             :jumpday="jumpday"
             @handle-jumpday-changed="loadJumpday"
             @handle-dirty-jumpday="jumpday = $event"
@@ -88,6 +93,7 @@ import { useI18n } from "vue-i18n";
 import { useAuth0 } from "@auth0/auth0-vue";
 import CalendarPicker from "../components/CalendarPicker.vue";
 import JumpdayTable from "../components/JumpdayTable.vue";
+import JumpdayAppointmentStatsPanel from "../components/appointments/JumpdayAppointmentStatsPanel.vue";
 import EditJumpdayPanel from "../components/EditJumpdayPanel.vue";
 import AvailableTandemmasterPanel from "../components/AvailableTandemmasterPanel.vue";
 import AvailableVideoflyerPanel from "../components/AvailableVideoflyerPanel.vue";
