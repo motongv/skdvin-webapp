@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@auth0/auth0-vue": "^2.16.0",
-    "@fontsource/roboto": "^6.0.0",
+    "@fontsource/roboto": "^6.0.1",
     "@mdi/font": "^7.4.47",
     "@sentry/vue": "^11.29.0",
     "@vue/devtools-api": "^8.2.1",
@@ -32,7 +32,7 @@
     "luxon": "^3.4.4",
     "pinia": "^4.1.1",
     "vue": "^3.5.48",
-    "vue-i18n": "^11.6.0",
+    "vue-i18n": "^11.7.2",
     "vue-router": "^5.7.7",
     "vuetify": "^4.4.2"
   },
