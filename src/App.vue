@@ -25,6 +25,13 @@
       </v-footer>
     </v-main>
     <AppSnackbar />
+    <v-btn
+      v-if="showScrollTop"
+      icon="mdi-arrow-up"
+      class="scroll-to-top"
+      :aria-label="$t('a11y.scrollToTop')"
+      @click="scrollToTop"
+    />
     <v-overlay v-model="overlay" class="align-center justify-center" persistent>
       <v-progress-circular
         indeterminate
@@ -38,7 +45,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useLocale } from "vuetify";
 import { useRouter } from "vue-router";
@@ -70,6 +77,7 @@ watch(
 );
 
 const overlay = ref(false);
+const showScrollTop = ref(false);
 const links = [
   {
     url: "https://skdv.in/datenschutzerklaerung/",
@@ -85,7 +93,19 @@ const loadCommonSettings = async () => {
   await settingsStore.getCommonSettings(locale.value);
 };
 
+const updateScrollTopVisibility = () => {
+  showScrollTop.value = window.scrollY > 0;
+};
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
 onMounted(async () => {
+  window.addEventListener("scroll", updateScrollTopVisibility, {
+    passive: true,
+  });
+  updateScrollTopVisibility();
   overlay.value = true;
   try {
     // The route's /:lang guard sets the locale during the initial navigation,
@@ -103,6 +123,10 @@ onMounted(async () => {
     overlay.value = false;
   }
 });
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", updateScrollTopVisibility);
+});
 </script>
 
 <style>
@@ -116,5 +140,12 @@ a:not(.v-btn):not(.v-list-item) {
 
 a:not(.v-btn):not(.v-list-item):hover {
   text-decoration-thickness: 2px;
+}
+
+.scroll-to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
 }
 </style>

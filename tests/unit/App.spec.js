@@ -67,4 +67,34 @@ describe("App.vue", () => {
     expect(spinner.attributes("aria-label")).toBe("loading");
     expect(spinner.attributes("role")).toBe("status");
   });
+
+  it("shows a scroll-to-top button after the page is scrolled", async () => {
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 240,
+    });
+    const wrapper = await mountComponent(App);
+
+    expect(wrapper.find('[aria-label="a11y.scrollToTop"]').exists()).toBe(true);
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    window.dispatchEvent(new Event("scroll"));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[aria-label="a11y.scrollToTop"]').exists()).toBe(
+      false,
+    );
+  });
+
+  it("smoothly scrolls to the page top when requested", async () => {
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 240,
+    });
+    const wrapper = await mountComponent(App);
+
+    await wrapper.find('[aria-label="a11y.scrollToTop"]').trigger("click");
+    expect(window.scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      behavior: "smooth",
+    });
+  });
 });
